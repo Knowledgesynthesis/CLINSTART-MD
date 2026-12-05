@@ -1,0 +1,165 @@
+import type { Condition } from '@/types';
+
+export const infectiousDisease: Condition[] = [
+  {
+    id: 'sepsis',
+    name: 'Sepsis and Septic Shock',
+    specialty: 'infectious-disease',
+    complaints: ['fever', 'hypotension', 'altered-mental-status', 'dyspnea'],
+    acuity: 'critical',
+    bottomLine:
+      'Infection + organ dysfunction. Cultures, then antibiotics within 1 hour; ≥30 mL/kg balanced crystalloid in the first 3 h for hypoperfusion, reassessed often; norepinephrine for MAP ≥65; source control.',
+    recognize: [
+      'Suspected infection + acute organ dysfunction (SOFA rise ≥2): hypotension, AMS, hypoxemia, oliguria, high bilirubin, low platelets',
+      'Septic shock: vasopressors needed for MAP ≥65 and lactate >2 mmol/L despite adequate fluids',
+      'SSC 2026: screen with NEWS/NEWS2, MEWS or SIRS — not qSOFA alone',
+      'Mottling and capillary refill >3 s are bedside signs of hypoperfusion',
+    ],
+    stabilize: [
+      { action: 'Two blood culture sets, then antibiotics', detail: 'Within 1 h for shock or probable sepsis; cultures should not delay antibiotics' },
+      { action: 'Lactate now; repeat if >2 mmol/L' },
+      { action: '≥30 mL/kg balanced crystalloid in the first 3 h if hypoperfused', detail: 'Reassess after each bolus (CRT, lactate, POCUS, passive leg raise); individualize in HF or ESKD' },
+      { action: 'Norepinephrine first-line, MAP ≥65 mmHg', detail: 'Start peripherally rather than delay for a central line' },
+      { action: 'Add vasopressin 0.03 U/min when norepinephrine reaches 0.25–0.5 µg/kg/min' },
+      { action: 'Hydrocortisone 200 mg/day if ongoing vasopressor need' },
+      { action: 'Source control within 6–12 h', detail: 'Drain abscess, relieve obstruction, remove infected device, debride' },
+    ],
+    firstTest: {
+      name: 'Blood cultures ×2 + lactate',
+      why: 'Cultures before antibiotics maximize yield; lactate stratifies severity and defines shock. Neither may delay antibiotics.',
+    },
+    alsoOrder: ['CBC, BMP, LFTs, coagulation, VBG', 'UA/urine culture, CXR; source-directed imaging', 'Procalcitonin is optional — not to decide whether to start antibiotics', 'POCUS: cardiac function, IVC, source (gallbladder, hydronephrosis, effusions)'],
+    mostAccurate: {
+      name: 'Cultures from the source (blood, urine, sputum, CSF, fluid)',
+      why: 'Identify the organism and susceptibilities to narrow therapy; sepsis itself is a clinical diagnosis.',
+    },
+    traps: [
+      { name: 'Procalcitonin to decide on starting antibiotics', why: 'SSC advises against it — clinical judgment decides; procalcitonin helps decide when to stop.' },
+      { name: 'qSOFA as the screening tool', why: 'Insensitive — misses many septic patients.' },
+    ],
+    numbers: [
+      { label: 'Antibiotics', value: '≤1 h (shock/probable)' },
+      { label: 'Fluids', value: '≥30 mL/kg in 3 h if hypoperfused' },
+      { label: 'MAP target', value: '≥65 mmHg' },
+      { label: 'Shock lactate', value: '>2 mmol/L on pressors' },
+      { label: 'Add vasopressin', value: 'NE 0.25–0.5 µg/kg/min' },
+      { label: 'Hydrocortisone', value: '200 mg/day' },
+    ],
+    redFlags: ['Lactate ≥4', 'MAP <65 after fluids', 'Neutropenia, asplenia, transplant', 'Necrotizing soft-tissue infection', 'Purpura fulminans'],
+    pitfalls: [
+      { dont: 'Pour fluids without reassessment', do: 'Reassess after each bolus; stop when not fluid-responsive or lungs are wet.' },
+      { dont: 'Wait for a central line to start norepinephrine', do: 'Start peripherally through a good IV.' },
+      { dont: 'Forget source control', do: 'Antibiotics fail against an undrained abscess or obstructed system.' },
+      { dont: 'Leave broad-spectrum therapy running', do: 'Reassess daily and de-escalate to culture results.' },
+    ],
+    pearls: [
+      'SSC 2026 (5th edition, 129 statements): NEWS/MEWS/SIRS over qSOFA for screening, cultures before antimicrobials, ~30 mL/kg in the first 3 h (low certainty), and against empirical antifungals for most adults.',
+      'Balanced crystalloids are preferred over saline (SMART; PLUS/BaSICS meta-analyses favor balanced solutions).',
+      'Capillary refill-guided resuscitation was at least as good as lactate-guided resuscitation (ANDROMEDA-SHOCK).',
+      'Conservative vs. liberal fluid strategy after initial resuscitation: no mortality difference (CLOVERS, CLASSIC).',
+    ],
+    disposition: 'Septic shock → ICU. Sepsis without shock → monitored bed with frequent reassessment.',
+    sources: ['Surviving Sepsis Campaign 2026 Adult Guidelines', 'Sepsis-3 (JAMA 2016)', 'CMS SEP-1'],
+    keywords: ['septic shock', 'sepsis', 'infection', 'lactate', 'norepinephrine', 'SIRS', 'qSOFA', 'SOFA'],
+  },
+  {
+    id: 'febrile-neutropenia',
+    name: 'Febrile Neutropenia',
+    specialty: 'infectious-disease',
+    complaints: ['fever'],
+    acuity: 'critical',
+    bottomLine:
+      'Fever ≥38.3 °C once (or ≥38.0 °C for 1 h) + ANC <500 → cultures and an antipseudomonal β-lactam within 60 minutes. Examine for the source, but do not wait for the ANC.',
+    recognize: [
+      'Chemotherapy within ~6 weeks; nadir typically days 7–14',
+      'Signs of infection may be muted — fever may be the only one',
+      'ANC <500 or expected to fall below 500 within 48 h',
+    ],
+    stabilize: [
+      { action: 'Blood cultures (peripheral + each catheter lumen)' },
+      { action: 'Antipseudomonal β-lactam within 60 min', detail: 'Cefepime, piperacillin-tazobactam or meropenem' },
+      { action: 'Add vancomycin only for specific indications', detail: 'Instability, catheter/skin infection, pneumonia, MRSA colonization, mucositis on FQ prophylaxis' },
+      { action: 'Sepsis bundle if hypotensive' },
+      { action: 'Risk-stratify with MASCC', detail: '≥21 low risk → consider oral outpatient therapy' },
+    ],
+    firstTest: { name: 'Blood cultures + CBC with differential', why: 'Cultures before antibiotics; ANC confirms neutropenia — draw both, but give antibiotics before results.' },
+    alsoOrder: ['BMP, LFTs, lactate', 'UA/urine culture, CXR', 'Respiratory viral panel, C. difficile if diarrhea', 'CT chest if respiratory symptoms persist (fungal)'],
+    mostAccurate: { name: 'Blood cultures', why: 'Identify bacteremia (~20–30% of episodes) to direct therapy.' },
+    traps: [
+      { name: 'Digital rectal exam or rectal temperature', why: 'Risk of bacterial translocation in neutropenia — avoid.' },
+      { name: 'Waiting for the ANC to start antibiotics', why: 'Treat on presumption in a patient after chemotherapy.' },
+    ],
+    numbers: [
+      { label: 'Fever', value: '≥38.3 °C once or ≥38.0 °C ×1 h' },
+      { label: 'Neutropenia', value: 'ANC <500/µL' },
+      { label: 'Door-to-antibiotic', value: '≤60 min' },
+      { label: 'MASCC low risk', value: '≥21' },
+    ],
+    redFlags: ['Hypotension', 'ANC <100 or prolonged (>7 days)', 'Mucositis, catheter infection', 'Pneumonia', 'Abdominal pain (neutropenic enterocolitis)'],
+    pitfalls: [
+      { dont: 'Start vancomycin for everyone', do: 'Add only for specific indications; stop at 48 h if cultures negative.' },
+      { dont: 'Assume no infection because no source is found', do: 'Most episodes have no documented source; treat empirically.' },
+      { dont: 'Do a rectal exam', do: 'Inspect the perianal area visually.' },
+    ],
+    pearls: [
+      'IDSA/ASCO 2018 outpatient guideline: MASCC ≥21 or CISNE <3 → oral amoxicillin-clavulanate + ciprofloxacin may be appropriate.',
+      'Empirical antifungals are added for persistent fever after 4–7 days of antibiotics in high-risk patients.',
+    ],
+    disposition: 'High risk → admit (ICU if septic). Low risk with reliable follow-up → possible outpatient oral therapy.',
+    sources: ['IDSA 2010 Febrile Neutropenia Guideline', 'ASCO/IDSA 2018 Outpatient Management Update', 'NCCN Prevention and Treatment of Cancer-Related Infections 2025'],
+    calculators: ['mascc'],
+    keywords: ['neutropenic fever', 'chemotherapy', 'ANC', 'cefepime', 'MASCC', 'oncology'],
+  },
+  {
+    id: 'necrotizing-fasciitis',
+    name: 'Necrotizing Soft-Tissue Infection',
+    specialty: 'infectious-disease',
+    complaints: ['limb-pain-swelling', 'fever', 'hypotension'],
+    acuity: 'critical',
+    bottomLine:
+      'Pain out of proportion to the skin findings is the warning. Call surgery immediately — debridement is the treatment; broad antibiotics with clindamycin; never let imaging delay the OR.',
+    recognize: [
+      'Severe pain beyond visible findings, rapid spread, tense edema beyond erythema',
+      'Late: bullae, skin necrosis, crepitus, anesthesia of the skin, shock',
+      'Risks: diabetes, IV drug use, immunosuppression, recent surgery or trauma; Fournier gangrene of the perineum',
+    ],
+    stabilize: [
+      { action: 'Emergency surgical consult — debridement is diagnostic and therapeutic' },
+      { action: 'Broad-spectrum antibiotics', detail: 'Vancomycin (or linezolid) + piperacillin-tazobactam (or carbapenem) + clindamycin' },
+      { action: 'Clindamycin suppresses toxin production', detail: 'Group A strep and clostridia' },
+      { action: 'Sepsis resuscitation (fluids, norepinephrine)' },
+      { action: 'IVIG for streptococcal toxic shock — consider' },
+    ],
+    firstTest: {
+      name: 'Labs (CBC, BMP, CRP, lactate, CK) + blood cultures',
+      why: 'Support the diagnosis and severity, but cannot exclude it — the LRINEC score has poor sensitivity.',
+    },
+    alsoOrder: ['CT with contrast if stable and it will not delay surgery (fascial gas, fluid, absent enhancement)', 'POCUS: subcutaneous thickening, fluid, gas'],
+    mostAccurate: {
+      name: 'Surgical exploration',
+      why: 'Gray, nonbleeding fascia, "dishwater" fluid and a positive finger test confirm it — and treat it.',
+    },
+    traps: [
+      { name: 'MRI before surgery', why: 'Slow and oversensitive; delays the OR.' },
+      { name: 'LRINEC <6 to exclude necrotizing infection', why: 'Sensitivity ~40–70% in validation studies; it cannot rule out.' },
+    ],
+    numbers: [
+      { label: 'Mortality', value: '~20–30%; rises with delay' },
+      { label: 'Debridement', value: 'Within 6 h of suspicion' },
+      { label: 'Re-look', value: 'Every 24–48 h' },
+    ],
+    redFlags: ['Hypotension', 'Bullae, crepitus or skin necrosis', 'Pain beyond the visible margin', 'Rapid spread in hours', 'Perineal involvement'],
+    pitfalls: [
+      { dont: 'Call it cellulitis because the skin looks mild', do: 'Pain out of proportion → surgical consult.' },
+      { dont: 'Wait for imaging if clinical suspicion is high', do: 'Go to the OR.' },
+      { dont: 'Leave out clindamycin', do: 'Add it for toxin suppression.' },
+    ],
+    pearls: [
+      'Mortality rises sharply when debridement is delayed beyond 24 h (Wong, JBJS 2003, and later cohorts).',
+      'IDSA 2014: clindamycin plus penicillin for group A strep NSTI; broad coverage until cultures return.',
+    ],
+    disposition: 'OR then ICU; planned re-explorations.',
+    sources: ['IDSA 2014 Skin and Soft-Tissue Infection Guideline', 'WSES/SIS-E 2022 Soft-Tissue Infection Guidelines'],
+    keywords: ['necrotizing fasciitis', 'NSTI', 'Fournier', 'flesh-eating', 'gas gangrene', 'LRINEC'],
+  },
+];

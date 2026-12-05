@@ -2,14 +2,29 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="ClinStart MD: First-Line Diagnosis & Stabilization Atlas for Clinicians" />
-    <meta name="theme-color" content="#0f172a" />
-    <title>ClinStart MD - First-Line Diagnosis & Stabilization</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>ClinStart MD — know what to do first</title>
+    <meta name="description" content="Evidence-based, interactive acute-care training: stabilization, first test, most accurate test and pitfalls for 48 emergencies, with branching cases, spaced-repetition flashcards, quizzes, algorithms and calculators." />
+    <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f7fafc" media="(prefers-color-scheme: light)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:title" content="ClinStart MD" />
+    <meta property="og:description" content="Know what to do first: evidence-based acute care, practiced until it sticks." />
+    <meta property="og:type" content="website" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('clinstart-ui-theme') || 'system';
+          var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.add(dark ? 'dark' : 'light');
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>ClinStart MD needs JavaScript.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

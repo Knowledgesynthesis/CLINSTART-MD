@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Build and test output
+dev-dist
+*.tsbuildinfo
+test-results
+playwright-report
+coverage

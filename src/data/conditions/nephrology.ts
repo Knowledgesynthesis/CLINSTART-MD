@@ -1,0 +1,175 @@
+import type { Condition } from '@/types';
+
+export const nephrology: Condition[] = [
+  {
+    id: 'hyperkalemia',
+    name: 'Hyperkalemia',
+    specialty: 'nephrology',
+    complaints: ['weakness', 'palpitations', 'syncope'],
+    acuity: 'critical',
+    bottomLine:
+      'K⁺ ≥6.5 or any ECG change → calcium immediately (stabilize), then insulin + glucose and nebulized albuterol (shift), then remove K⁺ (binder, loop diuretic, dialysis). Calcium does not lower K⁺.',
+    recognize: [
+      'Often asymptomatic; weakness, paresthesias, palpitations, bradycardia',
+      'ECG sequence: peaked T → PR prolongation, flat P → wide QRS → sine wave → VF/asystole',
+      'Causes: AKI/CKD, RAAS inhibitors, spironolactone, trimethoprim, tissue breakdown, DKA, adrenal insufficiency',
+      'Pseudohyperkalemia: hemolyzed sample, extreme leukocytosis or thrombocytosis',
+    ],
+    stabilize: [
+      { action: 'Cardiac monitor + 12-lead ECG' },
+      { action: 'Calcium gluconate 10% 30 mL (3 g) IV over 5–10 min', detail: 'Or calcium chloride 10 mL (1 g) via central/large line; repeat if ECG unchanged after 5 min; lasts 30–60 min' },
+      { action: 'Regular insulin 5–10 U IV + 25 g glucose', detail: 'Use 5 U (or 0.1 U/kg) in ESKD/low weight; skip glucose if glucose ≥250; check glucose hourly ×6 h' },
+      { action: 'Albuterol 10–20 mg nebulized', detail: 'Additive to insulin (~0.5–1 mEq/L)' },
+      { action: 'Remove K⁺', detail: 'Sodium zirconium cyclosilicate 10 g TID or patiromer; loop diuretic if urinating; dialysis if refractory or anuric' },
+      { action: 'Sodium bicarbonate only with metabolic acidosis' },
+      { action: 'Stop K⁺-raising drugs' },
+    ],
+    firstTest: {
+      name: '12-lead ECG',
+      why: 'Takes a minute and decides whether calcium is needed now — but a normal ECG does not exclude dangerous hyperkalemia.',
+    },
+    alsoOrder: ['Repeat K⁺ (non-hemolyzed, VBG/whole blood is fastest)', 'BMP, glucose, VBG, Mg²⁺', 'CK, uric acid, LDH if tissue breakdown', 'Digoxin level if on digoxin'],
+    mostAccurate: {
+      name: 'Repeat serum or whole-blood K⁺ without hemolysis',
+      why: 'Confirms true hyperkalemia and excludes hemolysis or fist-clenching artifact.',
+    },
+    traps: [
+      { name: 'Sodium polystyrene sulfonate (Kayexalate) as emergency therapy', why: 'Onset hours, unreliable, risk of colonic necrosis — use SZC or patiromer, or dialysis.' },
+      { name: 'Trusting a normal ECG', why: 'ECG is insensitive — many patients with K⁺ >7 have no classic changes.' },
+    ],
+    numbers: [
+      { label: 'Severe', value: 'K⁺ ≥6.5 or ECG changes' },
+      { label: 'Calcium gluconate', value: '30 mL of 10% (3 g)' },
+      { label: 'Insulin + glucose', value: '5–10 U + 25 g' },
+      { label: 'Albuterol', value: '10–20 mg nebulized' },
+      { label: 'Insulin effect', value: '↓ ~0.6–1 mEq/L in 15–30 min' },
+    ],
+    redFlags: ['QRS widening, sine wave or bradycardia', 'K⁺ ≥6.5', 'Rapid rise (rhabdomyolysis, TLS)', 'Anuria/ESKD', 'Digoxin toxicity'],
+    pitfalls: [
+      { dont: 'Assume calcium lowers potassium', do: 'It only stabilizes the membrane; shift and remove next.' },
+      { dont: 'Forget hypoglycemia after insulin', do: 'Hourly glucose for 4–6 h; use 5 U in ESKD.' },
+      { dont: 'Rely on shifting alone', do: 'Shifted K⁺ rebounds within hours — arrange removal.' },
+      { dont: 'Give bicarbonate to everyone', do: 'Only with metabolic acidosis; it barely lowers K⁺ acutely.' },
+    ],
+    pearls: [
+      'UK Kidney Association 2023: 10 U insulin with 25 g glucose, followed by glucose infusion if pre-treatment glucose <126 mg/dL; reduced 5 U doses lower hypoglycemia risk.',
+      'Calcium in digoxin toxicity is no longer considered dangerous ("stone heart" is unproven), but use digoxin Fab if digoxin is the cause.',
+    ],
+    disposition: 'ECG changes or K⁺ ≥6.5 → monitored bed; dialysis team for ESKD.',
+    sources: ['UK Kidney Association 2023 Hyperkalaemia Guideline', 'KDIGO 2020 Controversies Conference on Potassium', 'AHA 2025 ACLS (cardiac arrest in special circumstances)'],
+    algorithm: 'hyperkalemia',
+    keywords: ['potassium', 'hyperkalemia', 'peaked T waves', 'calcium gluconate', 'insulin', 'dialysis'],
+  },
+  {
+    id: 'hyponatremia',
+    name: 'Hyponatremia',
+    specialty: 'nephrology',
+    complaints: ['altered-mental-status', 'seizure', 'weakness'],
+    acuity: 'emergent',
+    bottomLine:
+      'Severe symptoms (seizure, coma, vomiting) → 100–150 mL 3% saline bolus, repeat to raise Na⁺ by 4–6 mEq/L. Then cap correction (≤8–10 mEq/L in 24 h) to avoid osmotic demyelination. Work up with serum osm, urine osm, urine Na⁺.',
+    recognize: [
+      'Mild: nausea, headache, unsteadiness, falls (even chronic mild hyponatremia)',
+      'Severe: vomiting, confusion, seizures, coma',
+      'Acute (<48 h) is more dangerous for cerebral edema: marathon runners, MDMA, primary polydipsia, postoperative',
+      'High risk for osmotic demyelination: Na⁺ ≤105, alcohol use, malnutrition, hypokalemia, liver disease',
+    ],
+    stabilize: [
+      { action: 'Severe symptoms: 3% saline 100–150 mL IV over 10–20 min', detail: 'Repeat up to ×3 until symptoms improve; aim +4–6 mEq/L' },
+      { action: 'Check Na⁺ every 2–4 h' },
+      { action: 'Limit: ≤8–10 mEq/L in 24 h (≤8 if high ODS risk)' },
+      { action: 'Overcorrecting? Re-lower', detail: 'D5W 3 mL/kg/h ± desmopressin 2–4 µg IV' },
+      { action: 'Treat the cause', detail: 'Hypovolemia → isotonic saline; SIADH → fluid restriction ± urea/salt; HF/cirrhosis → restrict and treat the disease' },
+    ],
+    firstTest: {
+      name: 'Serum osmolality',
+      why: 'Confirms true (hypotonic) hyponatremia and excludes hyperglycemia, mannitol or pseudohyponatremia.',
+    },
+    alsoOrder: ['Urine osmolality and urine Na⁺', 'Glucose, BMP, K⁺, uric acid', 'TSH and morning cortisol (before diagnosing SIADH)', 'Volume assessment (POCUS, orthostatics)'],
+    mostAccurate: {
+      name: 'Urine osmolality + urine Na⁺ with volume status',
+      why: 'Urine osm <100 → water excess (polydipsia, beer potomania); >100 with urine Na⁺ <30 → low effective volume; ≥30 → SIADH, diuretics, adrenal insufficiency.',
+    },
+    traps: [
+      { name: 'Normal saline for SIADH', why: 'Kidney excretes the salt and keeps the water — Na⁺ can fall further.' },
+      { name: 'Fluid restriction in hypovolemic hyponatremia', why: 'Worsens volume depletion; give isotonic fluid.' },
+    ],
+    numbers: [
+      { label: '3% bolus', value: '100–150 mL over 10–20 min' },
+      { label: 'Initial goal', value: '+4–6 mEq/L' },
+      { label: '24 h limit', value: '≤8–10 mEq/L (≤8 high-risk)' },
+      { label: 'Urine osm', value: '<100 = water excess' },
+      { label: 'Urine Na⁺', value: '<30 = low effective volume' },
+    ],
+    redFlags: ['Seizure or coma', 'Na⁺ <120', 'Acute onset', 'Rapid urine output (aquaresis → overcorrection)', 'Alcohol use, malnutrition, hypokalemia'],
+    pitfalls: [
+      { dont: 'Give a slow 3% infusion for seizures', do: 'Bolus 100–150 mL and repeat.' },
+      { dont: 'Ignore brisk dilute urine output after treatment', do: 'Correction can accelerate — check Na⁺ and consider D5W/desmopressin.' },
+      { dont: 'Diagnose SIADH without checking thyroid and adrenal function', do: 'Exclude hypothyroidism and adrenal insufficiency.' },
+    ],
+    pearls: [
+      'SALSA trial (2021): rapid intermittent 3% boluses were as safe as slow infusion with less undercorrection.',
+      'Large cohorts (2023) found osmotic demyelination is rare and associated with Na⁺ ≤110 and high-risk features; keep correction limits, especially in high-risk patients.',
+      'Correct hypokalemia carefully — K⁺ replacement raises Na⁺ too.',
+    ],
+    disposition: 'Severe symptoms or Na⁺ <120 → monitored bed; mild chronic → outpatient workup if stable.',
+    sources: ['European Clinical Practice Guideline on Hyponatraemia (2014)', 'US Expert Panel Recommendations (Am J Med 2013)', 'SALSA Trial (JAMA Intern Med 2021)'],
+    calculators: ['corrected-na'],
+    algorithm: 'hyponatremia',
+    keywords: ['sodium', 'hyponatremia', 'SIADH', 'hypertonic saline', 'osmotic demyelination', 'ODS'],
+  },
+  {
+    id: 'aki',
+    name: 'Acute Kidney Injury',
+    specialty: 'nephrology',
+    complaints: ['weakness', 'altered-mental-status'],
+    acuity: 'urgent',
+    bottomLine:
+      'KDIGO: creatinine ↑ ≥0.3 mg/dL in 48 h, ≥1.5× baseline in 7 days, or urine output <0.5 mL/kg/h for 6 h. Look for obstruction (bladder scan/ultrasound), restore perfusion, stop nephrotoxins, and dialyze for AEIOU.',
+    recognize: [
+      'Often silent; oliguria, edema, confusion, nausea',
+      'Prerenal (hypovolemia, HF, cirrhosis), intrinsic (ATN, AIN, GN, contrast, rhabdomyolysis), postrenal (obstruction)',
+      'Nephrotoxins: NSAIDs, aminoglycosides, vancomycin + piperacillin-tazobactam, ACEi/ARB in hypovolemia',
+    ],
+    stabilize: [
+      { action: 'Treat life threats first', detail: 'Hyperkalemia, acidosis, pulmonary edema' },
+      { action: 'Bladder scan; catheter if retained' },
+      { action: 'Fluid only if hypovolemic', detail: 'Balanced crystalloid; avoid overload' },
+      { action: 'Stop NSAIDs, hold ACEi/ARB, diuretics and metformin; dose-adjust renally cleared drugs' },
+      { action: 'Urgent dialysis for AEIOU', detail: 'Refractory acidosis, electrolytes (K⁺), intoxication (toxic alcohols, lithium), overload, uremia (pericarditis, encephalopathy)' },
+    ],
+    firstTest: {
+      name: 'BMP + urinalysis with microscopy + bladder scan',
+      why: 'Confirms the creatinine rise and K⁺; UA sediment points to cause (muddy-brown casts = ATN, RBC casts = GN, WBC casts = AIN); bladder scan finds retention.',
+    },
+    alsoOrder: ['Renal ultrasound (hydronephrosis)', 'Urine Na⁺, creatinine and urea (FENa/FEUrea)', 'CK if rhabdomyolysis suspected', 'CBC, VBG; complement, ANCA, anti-GBM if GN suspected'],
+    mostAccurate: {
+      name: 'Kidney biopsy (when intrinsic cause is unclear)',
+      why: 'Defines GN, AIN or vasculitis when the history, sediment and serology are not diagnostic.',
+    },
+    traps: [
+      { name: 'FENa while on diuretics', why: 'Falsely high — use FEUrea (<35% suggests prerenal).' },
+      { name: 'Withholding indicated contrast CT', why: 'Risk of contrast-associated AKI with modern IV contrast is low; do not delay a needed diagnosis.' },
+    ],
+    numbers: [
+      { label: 'Cr rise', value: '≥0.3 in 48 h or ≥1.5× in 7 d' },
+      { label: 'Urine output', value: '<0.5 mL/kg/h × 6 h' },
+      { label: 'FENa prerenal', value: '<1%' },
+      { label: 'FEUrea prerenal', value: '<35%' },
+    ],
+    redFlags: ['K⁺ ≥6.5', 'pH <7.15', 'Pulmonary edema', 'Uremic pericarditis/encephalopathy', 'Anuria (obstruction or vascular)', 'Rapidly progressive GN (RBC casts, hemoptysis)'],
+    pitfalls: [
+      { dont: 'Give fluids reflexively', do: 'Assess volume first; overload worsens outcomes.' },
+      { dont: 'Skip the bladder scan', do: 'Obstruction is quickly reversible.' },
+      { dont: 'Start dialysis for a number alone', do: 'Dialyze for refractory complications (STARRT-AKI, AKIKI: early dialysis without urgent indication did not help).' },
+    ],
+    pearls: [
+      'STARRT-AKI (2020): accelerated dialysis did not lower mortality and increased dialysis dependence.',
+      'Balanced crystalloids lowered major adverse kidney events vs. saline in SMART (2018).',
+      'KDIGO 2026 AKI/AKD guideline update (public review draft) retains the staging criteria and emphasizes AKD follow-up.',
+    ],
+    disposition: 'Admit if K⁺/acid–base derangement, overload, obstruction requiring intervention, or unclear cause.',
+    sources: ['KDIGO 2012 AKI Guideline (2026 update in progress)', 'STARRT-AKI (NEJM 2020)', 'ACR/NKF 2020 Contrast Consensus'],
+    keywords: ['AKI', 'renal failure', 'creatinine', 'dialysis', 'oliguria', 'ATN', 'FENa'],
+  },
+];
