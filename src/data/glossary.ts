@@ -1,136 +1,75 @@
 import type { GlossaryTerm } from '@/types';
 
-export const glossaryTerms: GlossaryTerm[] = [
-  {
-    id: 'abc',
-    term: 'ABCs',
-    definition: 'Airway, Breathing, Circulation - the fundamental priorities in initial patient stabilization and emergency medicine.',
-    relatedConditions: ['stroke-ischemic', 'status-epilepticus', 'sepsis']
-  },
-  {
-    id: 'acs',
-    term: 'Acute Coronary Syndrome (ACS)',
-    definition: 'A spectrum of conditions caused by decreased blood flow to the heart muscle, including unstable angina, NSTEMI, and STEMI.',
-    relatedConditions: ['acs']
-  },
-  {
-    id: 'anion-gap',
-    term: 'Anion Gap',
-    definition: 'The difference between measured cations and anions in serum. Elevated in DKA, lactic acidosis, and other conditions. Formula: Na - (Cl + HCO3).',
-    relatedConditions: ['dka', 'sepsis']
-  },
-  {
-    id: 'bnp',
-    term: 'BNP / NT-proBNP',
-    definition: 'B-type Natriuretic Peptide - a hormone released by the heart in response to ventricular stretch. Elevated in heart failure. Helps distinguish cardiac from non-cardiac dyspnea.',
-    relatedConditions: ['chf', 'pulmonary-embolism']
-  },
-  {
-    id: 'ctpa',
-    term: 'CTPA',
-    definition: 'CT Pulmonary Angiography - the gold standard imaging test for diagnosing pulmonary embolism. Uses IV contrast to visualize pulmonary arteries.',
-    relatedConditions: ['pulmonary-embolism']
-  },
-  {
-    id: 'd-dimer',
-    term: 'D-dimer',
-    definition: 'A fibrin degradation product. Highly sensitive but not specific for thrombosis. Useful for ruling out PE and DVT in low-risk patients. High false-positive rate.',
-    relatedConditions: ['pulmonary-embolism', 'dvt']
-  },
-  {
-    id: 'dka',
-    term: 'Diabetic Ketoacidosis (DKA)',
-    definition: 'A life-threatening complication of diabetes characterized by hyperglycemia, ketosis, and metabolic acidosis. More common in type 1 diabetes.',
-    relatedConditions: ['dka']
-  },
-  {
-    id: 'egd',
-    term: 'EGD',
-    definition: 'Esophagogastroduodenoscopy - upper endoscopy that visualizes the esophagus, stomach, and duodenum. Gold standard for upper GI bleeding.',
-    relatedConditions: ['upper-gi-bleed']
-  },
-  {
-    id: 'ercp',
-    term: 'ERCP',
-    definition: 'Endoscopic Retrograde Cholangiopancreatography - both diagnostic and therapeutic procedure for biliary and pancreatic diseases.',
-    relatedConditions: ['cholangitis', 'pancreatitis']
-  },
-  {
-    id: 'fena',
-    term: 'FENa (Fractional Excretion of Sodium)',
-    definition: 'Helps distinguish pre-renal (<1%) from intrinsic renal (>2%) acute kidney injury. Calculated from urine and serum sodium and creatinine.',
-    relatedConditions: ['aki']
-  },
-  {
-    id: 'hhs',
-    term: 'Hyperosmolar Hyperglycemic State (HHS)',
-    definition: 'Life-threatening complication of type 2 diabetes with severe hyperglycemia (>600), high serum osmolality, but minimal ketosis. Requires massive fluid resuscitation.',
-    relatedConditions: ['hhs']
-  },
-  {
-    id: 'kussmaul',
-    term: 'Kussmaul Respirations',
-    definition: 'Deep, labored breathing pattern seen in metabolic acidosis (DKA, uremia). Represents respiratory compensation for metabolic acidosis.',
-    relatedConditions: ['dka']
-  },
-  {
-    id: 'nstemi',
-    term: 'NSTEMI',
-    definition: 'Non-ST Elevation Myocardial Infarction - type of ACS with elevated cardiac biomarkers but no ST elevation on ECG.',
-    relatedConditions: ['acs']
-  },
-  {
-    id: 'permissive-htn',
-    term: 'Permissive Hypertension',
-    definition: 'Allowing elevated blood pressure in acute stroke to maintain cerebral perfusion. Only treat BP if >220/120 (or >185/110 if giving tPA).',
-    relatedConditions: ['stroke-ischemic']
-  },
-  {
-    id: 'pci',
-    term: 'PCI',
-    definition: 'Percutaneous Coronary Intervention - cardiac catheterization with balloon angioplasty and/or stent placement to open blocked coronary arteries.',
-    relatedConditions: ['acs']
-  },
-  {
-    id: 'pe',
-    term: 'Pulmonary Embolism (PE)',
-    definition: 'Blood clot in the pulmonary arteries, often originating from DVT. Can cause sudden dyspnea, chest pain, and hypoxemia.',
-    relatedConditions: ['pulmonary-embolism', 'dvt']
-  },
-  {
-    id: 'stemi',
-    term: 'STEMI',
-    definition: 'ST Elevation Myocardial Infarction - type of heart attack with ST elevation on ECG requiring immediate reperfusion (PCI or thrombolytics).',
-    relatedConditions: ['acs']
-  },
-  {
-    id: 'tpa',
-    term: 'tPA (Tissue Plasminogen Activator)',
-    definition: 'Thrombolytic medication used in acute ischemic stroke (if within 4.5 hours) and STEMI. Dissolves blood clots but carries bleeding risk.',
-    relatedConditions: ['stroke-ischemic', 'acs', 'pulmonary-embolism']
-  },
-  {
-    id: 'troponin',
-    term: 'Troponin',
-    definition: 'Cardiac biomarker released when heart muscle is damaged. Sensitive for myocardial infarction. Requires serial measurements. Elevated in ACS.',
-    relatedConditions: ['acs']
-  },
-  {
-    id: 'wells-score',
-    term: 'Wells Score',
-    definition: 'Clinical decision rule to estimate pre-test probability of PE or DVT. Guides use of D-dimer and imaging.',
-    relatedConditions: ['pulmonary-embolism', 'dvt']
-  },
-  {
-    id: 'curb65',
-    term: 'CURB-65',
-    definition: 'Pneumonia severity score: Confusion, Urea >7, RR ≥30, BP <90/60, age ≥65. Guides disposition and treatment intensity.',
-    relatedConditions: ['pneumonia']
-  },
-  {
-    id: 'nihss',
-    term: 'NIHSS',
-    definition: 'NIH Stroke Scale - standardized neurologic exam to quantify stroke severity (0-42 points). Guides treatment decisions including tPA and thrombectomy.',
-    relatedConditions: ['stroke-ischemic']
-  }
+const t = (term: string, definition: string, related?: string[]): GlossaryTerm => ({
+  id: term.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''),
+  term,
+  definition,
+  related,
+});
+
+export const glossary: GlossaryTerm[] = [
+  t('ABCDE / xABCDE', 'Primary survey order: (exsanguinating hemorrhage), Airway, Breathing, Circulation, Disability, Exposure. ATLS 11 puts catastrophic hemorrhage control first.', ['major-trauma']),
+  t('ADD-RS', 'Aortic Dissection Detection Risk Score: 1 point each for high-risk condition, pain and exam. ≤1 + D-dimer <500 ng/mL rules out dissection.', ['aortic-dissection']),
+  t('Age-adjusted D-dimer', 'Cutoff of age × 10 µg/L (FEU) after age 50; safely excludes VTE in more older patients when probability is not high.', ['pulmonary-embolism', 'dvt']),
+  t('Anion gap', 'Na⁺ − (Cl⁻ + HCO₃⁻); normal ~4–12 (lab-dependent). High-gap acidosis: ketones, lactate, uremia, toxic alcohols, salicylates. Correct for low albumin (+2.5 per 1 g/dL).', ['dka']),
+  t('Beck triad', 'Hypotension, JVD and muffled heart sounds in tamponade — all three present in a minority. Echo is more reliable.', ['cardiac-tamponade']),
+  t('β-hydroxybutyrate (β-OHB)', 'Main ketoacid in DKA. ≥3.0 mmol/L supports DKA; <0.6 mmol/L indicates resolution.', ['dka', 'hhs']),
+  t('Burch–Wartofsky score', 'Clinical score for thyroid storm: ≥45 highly suggestive, 25–44 impending.', ['thyroid-storm']),
+  t('Cairo–Bishop criteria', 'Laboratory definition of tumor lysis: ≥2 of high uric acid, K⁺, phosphate or low calcium around therapy; clinical TLS adds organ injury.', ['tumor-lysis']),
+  t('Calibrated drape', 'Under-buttock drape with volume markings for objective postpartum blood loss — core of E-MOTIVE.', ['postpartum-hemorrhage']),
+  t('Capillary refill time', 'Time for color to return after pressure on a fingertip; >3 s suggests hypoperfusion. Guided resuscitation as well as lactate in ANDROMEDA-SHOCK.', ['sepsis']),
+  t('CHA₂DS₂-VASc / CHA₂DS₂-VA', 'AF stroke-risk score. ESC 2024 dropped female sex (VA); ≥2 → anticoagulation.', ['af-rvr']),
+  t('Charcot triad', 'Fever, jaundice and RUQ pain in cholangitis; Reynolds pentad adds hypotension and confusion.', ['cholangitis']),
+  t('Cosyntropin stimulation test', 'Synthetic ACTH; peak cortisol <18 µg/dL (~14–15 with newer assays) indicates adrenal insufficiency.', ['adrenal-crisis']),
+  t('CTPA', 'CT pulmonary angiography; the main confirmatory test for PE.', ['pulmonary-embolism']),
+  t('CURB-65', 'Pneumonia mortality score: Confusion, Urea >7 mmol/L, RR ≥30, low BP, age ≥65.', ['pneumonia']),
+  t('Delta ratio', '(Anion gap − 12) ÷ (24 − HCO₃⁻). <1 extra non-gap acidosis, 1–2 pure gap acidosis, >2 concurrent metabolic alkalosis.', ['dka']),
+  t('DOAC', 'Direct oral anticoagulant (apixaban, rivaroxaban, edoxaban, dabigatran). First-line for VTE and non-valvular AF.', ['dvt', 'pulmonary-embolism', 'af-rvr']),
+  t('E-MOTIVE', 'PPH bundle: early detection by drape plus Massage, Oxytocics, Tranexamic acid, IV fluids, Examination/Escalation; cut severe outcomes ~60%.', ['postpartum-hemorrhage']),
+  t('eFAST', 'Extended focused assessment with sonography in trauma: pericardium, abdomen and both pleural spaces.', ['major-trauma', 'pneumothorax']),
+  t('Effective osmolality', '2 × Na⁺ + glucose/18. >300 mOsm/kg with glucose ≥600 defines HHS; >320 explains coma.', ['hhs']),
+  t('Euglycemic DKA', 'DKA with glucose <250 mg/dL, typically with SGLT2 inhibitors, pregnancy or starvation.', ['dka']),
+  t('FENa', 'Fractional excretion of sodium. <1% suggests prerenal AKI; unreliable on diuretics (use FEUrea <35%).', ['aki']),
+  t('Glasgow-Blatchford score', 'Upper GI bleed risk score; 0–1 identifies patients for outpatient care.', ['upper-gi-bleed']),
+  t('GCS', 'Glasgow Coma Scale (3–15): eyes, verbal, motor. ≤8 usually needs airway protection.', ['major-trauma']),
+  t('HEART score', 'History, ECG, Age, Risk factors, Troponin (0–10). ≤3 with negative troponins → low risk.', ['acs']),
+  t('HELLP', 'Hemolysis, Elevated Liver enzymes, Low Platelets — severe preeclampsia variant.', ['preeclampsia']),
+  t('hs-troponin 0/1-h algorithm', 'Rapid rule-in/rule-out using assay-specific thresholds and the 1-hour change.', ['acs']),
+  t('King’s College criteria', 'Liver transplant criteria in acetaminophen toxicity: pH <7.30, or INR >6.5 + creatinine >3.4 + grade III/IV encephalopathy.', ['acetaminophen-overdose']),
+  t('Kussmaul respiration', 'Deep, rapid breathing compensating for metabolic acidosis.', ['dka']),
+  t('Large-vessel occlusion (LVO)', 'Occlusion of ICA, M1/M2 MCA or basilar artery — eligible for thrombectomy.', ['stroke-ischemic']),
+  t('Last known well', 'Time the patient was last seen at baseline; starts the stroke treatment clock.', ['stroke-ischemic']),
+  t('Lethal triad', 'Hypothermia, acidosis and coagulopathy in hemorrhage; calcium is often added (lethal diamond).', ['major-trauma']),
+  t('LRINEC', 'Lab score for necrotizing infection; poor sensitivity — cannot rule it out.', ['necrotizing-fasciitis']),
+  t('MAP', 'Mean arterial pressure ≈ DBP + (SBP − DBP)/3. Septic shock target ≥65 mmHg.', ['sepsis']),
+  t('MASCC score', 'Febrile neutropenia risk index; ≥21 low risk.', ['febrile-neutropenia']),
+  t('Massive transfusion protocol', 'Pre-set delivery of plasma, platelets and RBCs (≈1:1:1) or whole blood for exsanguinating hemorrhage.', ['major-trauma', 'postpartum-hemorrhage']),
+  t('McBurney point', 'One-third from the ASIS to the umbilicus; classic site of appendicitis tenderness.', ['appendicitis']),
+  t('Murphy sign', 'Inspiratory arrest on RUQ palpation; cholecystitis.', ['cholangitis']),
+  t('N-acetylcysteine (NAC)', 'Glutathione precursor; antidote for acetaminophen. Near-complete protection within 8 h.', ['acetaminophen-overdose']),
+  t('NIHSS', 'NIH Stroke Scale (0–42); quantifies deficit, guides thrombolysis and predicts LVO.', ['stroke-ischemic']),
+  t('NIV', 'Non-invasive ventilation (BiPAP/CPAP). Proven in hypercapnic COPD and cardiogenic pulmonary edema.', ['copd-exacerbation', 'adhf']),
+  t('Osmotic demyelination syndrome', 'Brainstem injury after overly rapid sodium correction; dysarthria, dysphagia, quadriparesis days later.', ['hyponatremia']),
+  t('PERC', 'Pulmonary Embolism Rule-out Criteria: 8 items; all negative with low gestalt → no testing.', ['pulmonary-embolism']),
+  t('PERT', 'Pulmonary Embolism Response Team; multidisciplinary decisions for higher-risk PE.', ['pulmonary-embolism']),
+  t('Permissive hypotension', 'Accepting SBP ~80–90 until surgical hemorrhage control in penetrating/blunt trauma without TBI.', ['major-trauma']),
+  t('Phlegmasia cerulea dolens', 'Massive iliofemoral DVT with venous gangrene risk; needs urgent thrombus removal.', ['dvt']),
+  t('POCUS', 'Point-of-care ultrasound by the treating clinician.', ['cardiac-tamponade', 'pneumothorax', 'major-trauma']),
+  t('Pulsus paradoxus', 'Inspiratory SBP fall >10 mmHg; tamponade, severe asthma.', ['cardiac-tamponade', 'asthma-exacerbation']),
+  t('qSOFA', 'RR ≥22, altered mentation, SBP ≤100. Predicts mortality but is too insensitive to screen for sepsis.', ['sepsis']),
+  t('Rumack–Matthew nomogram', 'Acetaminophen level vs. time (4–24 h); treatment line 150 µg/mL at 4 h.', ['acetaminophen-overdose']),
+  t('RUSH exam', 'Rapid Ultrasound in Shock: pump, tank, pipes.', ['sepsis', 'pulmonary-embolism', 'cardiac-tamponade']),
+  t('Sepsis-3', 'Sepsis = life-threatening organ dysfunction (SOFA ≥2) from infection; shock = vasopressors for MAP ≥65 + lactate >2.', ['sepsis']),
+  t('Shock index', 'HR ÷ SBP. >0.9–1.0 suggests occult shock and transfusion need.', ['major-trauma', 'postpartum-hemorrhage', 'upper-gi-bleed']),
+  t('SIADH', 'Inappropriate ADH: euvolemic hypotonic hyponatremia with concentrated urine (>100 mOsm/kg) and urine Na⁺ ≥30.', ['hyponatremia']),
+  t('sPESI', 'Simplified PE Severity Index; 0 = low 30-day mortality, suitable for outpatient care.', ['pulmonary-embolism']),
+  t('STEMI equivalent', 'ECG patterns treated as STEMI: posterior MI, de Winter T waves, Sgarbossa-positive LBBB/paced rhythm.', ['acs']),
+  t('Tenecteplase', 'Single-bolus fibrinolytic. Stroke: 0.25 mg/kg (max 25 mg). STEMI: weight-based 30–50 mg.', ['stroke-ischemic', 'acs']),
+  t('Thunderclap headache', 'Severe headache peaking within 1 minute (up to 1 h in some rules) — SAH until excluded.', ['sah']),
+  t('TIPS', 'Transjugular intrahepatic portosystemic shunt; pre-emptive TIPS improves survival in high-risk variceal bleeding.', ['upper-gi-bleed']),
+  t('Todd paralysis', 'Transient focal weakness after a seizure; a stroke mimic.', ['stroke-ischemic', 'status-epilepticus']),
+  t('Tranexamic acid (TXA)', 'Antifibrinolytic. Beneficial in trauma and PPH within 3 h; not in GI bleeding.', ['major-trauma', 'postpartum-hemorrhage', 'upper-gi-bleed']),
+  t('Westley score', 'Croup severity: stridor, retractions, air entry, cyanosis, consciousness.', ['croup']),
+  t('Wells score', 'Pretest probability tools for PE (>4 likely) and DVT (≥2 likely).', ['pulmonary-embolism', 'dvt']),
+  t('YEARS algorithm', 'PE work-up: if no YEARS items (DVT signs, hemoptysis, PE most likely), D-dimer cutoff 1,000 ng/mL.', ['pulmonary-embolism']),
 ];

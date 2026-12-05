@@ -2,197 +2,1023 @@ import type { CaseScenario } from '@/types';
 
 export const cases: CaseScenario[] = [
   {
-    id: 'case-acs-1',
+    id: 'case-inferior-stemi',
     conditionId: 'acs',
-    title: 'Crushing Chest Pain',
-    presentation: `A 58-year-old male presents to the ED with 2 hours of substernal chest pressure radiating to his left arm. He describes it as "an elephant sitting on my chest." He is diaphoretic and nauseated. He has a history of hypertension and hyperlipidemia. He smokes 1 pack per day.`,
-    vitals: {
-      hr: 98,
-      bp: '148/92',
-      rr: 20,
-      temp: 37.1,
-      spo2: 96
-    },
-    correctStabilization: [
-      'Aspirin 325mg chewed',
-      'IV access',
-      'Continuous cardiac monitoring',
-      'Nitroglycerin SL (if BP permits)'
+    title: 'Crushing chest pain, falling pressure',
+    setting: 'Emergency department',
+    difficulty: 2,
+    presentation:
+      '62-year-old man, 40 minutes of crushing substernal pain with diaphoresis and nausea. Smoker, diabetic. Clear lungs, flat neck veins.',
+    vitals: { hr: 58, sbp: 96, dbp: 60, rr: 20, spo2: 97, temp: 36.8 },
+    stages: [
+      {
+        id: 's1',
+        kind: 'stabilize',
+        prompt: 'First 10 minutes — select everything you would do now.',
+        multi: true,
+        options: [
+          { id: 'a', text: '12-lead ECG within 10 minutes', verdict: 'best', why: 'Everything branches from the ECG; STEMI changes the plan instantly.' },
+          { id: 'b', text: 'Aspirin 325 mg chewed', verdict: 'best', why: 'Reduces mortality in ACS; chew non-enteric-coated.' },
+          { id: 'c', text: 'Oxygen by non-rebreather', verdict: 'neutral', why: 'SpO₂ is 97% — routine O₂ gives no benefit when SpO₂ ≥90% (DETO2X-AMI).' },
+          { id: 'd', text: 'Defibrillator pads and monitor', verdict: 'good', why: 'VF risk is highest in the first hours of STEMI.' },
+          { id: 'e', text: 'Wait for troponin before treating', verdict: 'harmful', why: 'Troponin does not decide STEMI management — the ECG does.' },
+        ],
+        reveal: 'ECG: ST elevation in II, III, aVF with ST depression in I and aVL. ST elevation in V4R.',
+      },
+      {
+        id: 's2',
+        kind: 'interpret',
+        prompt: 'What does V4R elevation with this blood pressure mean?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Right ventricular infarction — preload-dependent', verdict: 'best', why: 'RV infarction occurs in up to ~40% of inferior STEMIs; the RV needs preload.' },
+          { id: 'b', text: 'Posterior MI', verdict: 'neutral', why: 'Posterior MI shows ST depression V1–V3 and elevation in V7–V9, not V4R.' },
+          { id: 'c', text: 'Pericarditis', verdict: 'harmful', why: 'Reciprocal depression in I/aVL argues for infarction, not pericarditis.' },
+        ],
+      },
+      {
+        id: 's3',
+        kind: 'next-step',
+        prompt: 'He still has pain. What about nitroglycerin?',
+        multi: false,
+        options: [
+          {
+            id: 'a',
+            text: 'Give sublingual nitroglycerin 0.4 mg',
+            verdict: 'harmful',
+            why: 'Venodilation drops RV preload — profound hypotension in RV infarction.',
+            harm: { vitals: { sbp: 68, dbp: 40, hr: 52 }, message: 'BP falls to 68/40 two minutes after nitroglycerin.' },
+          },
+          { id: 'b', text: 'Avoid nitrates; give a 250–500 mL fluid bolus and IV opioid only if needed', verdict: 'best', why: 'Support preload; nitrates are contraindicated with hypotension or RV infarction.' },
+          { id: 'c', text: 'Furosemide 40 mg IV', verdict: 'harmful', why: 'Diuresis further reduces preload.' },
+        ],
+      },
+      {
+        id: 's4',
+        kind: 'most-accurate',
+        prompt: 'Definitive management?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Primary PCI — first medical contact to device ≤90 minutes', verdict: 'best', why: 'Primary PCI is the reperfusion of choice when timely.' },
+          { id: 'b', text: 'Fibrinolysis now, regardless of PCI availability', verdict: 'neutral', why: 'Only if PCI cannot be achieved within 120 minutes.' },
+          { id: 'c', text: 'Admit for serial troponins and stress test tomorrow', verdict: 'harmful', why: 'Every 30 minutes of delay increases STEMI mortality.' },
+        ],
+        vitalsAfter: { hr: 72, sbp: 112, dbp: 70 },
+      },
     ],
-    correctInitialTests: [
-      'ECG immediately',
-      'Troponin',
-      'Chest X-ray'
+    debrief: [
+      'Inferior STEMI + hypotension → right-sided leads (V4R).',
+      'RV infarction: fluids, no nitrates, no diuretics, avoid bradycardia.',
+      'STEMI goes to the cath lab; troponin does not decide reperfusion.',
     ],
-    correctMostAccurateTest: 'Coronary angiography',
-    feedback: {
-      stabilization: 'Aspirin should be given immediately and chewed for faster absorption. Nitroglycerin can help with ischemic pain but check BP first. IV access and continuous monitoring are essential.',
-      initialTests: 'ECG is the most important initial test and must be obtained within 10 minutes. Serial troponins are needed (single value insufficient). CXR helps exclude other causes.',
-      mostAccurateTest: 'Coronary angiography is the gold standard for visualizing coronary anatomy and identifying the culprit lesion. It is both diagnostic and therapeutic (PCI).'
-    }
   },
   {
-    id: 'case-pe-1',
+    id: 'case-dissection',
+    conditionId: 'aortic-dissection',
+    title: 'Tearing pain to the back',
+    setting: 'Emergency department',
+    difficulty: 2,
+    presentation:
+      '55-year-old man with poorly controlled hypertension; sudden, maximal "tearing" chest pain radiating to the interscapular area 30 minutes ago. Right radial pulse weaker than left.',
+    vitals: { hr: 104, sbp: 182, dbp: 98, rr: 22, spo2: 96, temp: 36.7 },
+    extras: [
+      { label: 'BP right arm', value: '148/86' },
+      { label: 'ECG', value: 'LVH, no ST elevation' },
+    ],
+    stages: [
+      {
+        id: 's1',
+        kind: 'interpret',
+        prompt: 'ADD-RS score?',
+        multi: false,
+        options: [
+          { id: 'a', text: '2 — high-risk pain + high-risk exam → go straight to imaging', verdict: 'best', why: 'ADD-RS ≥2: D-dimer cannot rule out; CTA now.' },
+          { id: 'b', text: '1 — order a D-dimer first', verdict: 'harmful', why: 'Pain features and pulse deficit both score — this is high risk.' },
+          { id: 'c', text: '0 — consider ACS', verdict: 'harmful', why: 'Missing dissection in a "rule out ACS" pathway is a classic fatal error.' },
+        ],
+      },
+      {
+        id: 's2',
+        kind: 'stabilize',
+        prompt: 'Which treatments now? Select all that apply.',
+        multi: true,
+        options: [
+          { id: 'a', text: 'IV esmolol to HR <60', verdict: 'best', why: 'Reduce shear stress (dP/dt) before any vasodilator.' },
+          { id: 'b', text: 'Nicardipine after rate control to SBP <120', verdict: 'best', why: 'Vasodilator after β-blockade avoids reflex tachycardia.' },
+          { id: 'c', text: 'IV opioid analgesia', verdict: 'good', why: 'Pain drives catecholamines and BP.' },
+          { id: 'd', text: 'Heparin and aspirin for possible ACS', verdict: 'harmful', why: 'Antithrombotics in dissection risk catastrophic bleeding and tamponade.' },
+          { id: 'e', text: 'Nitroprusside first, before β-blocker', verdict: 'harmful', why: 'Reflex tachycardia increases shear stress and propagation.' },
+        ],
+        vitalsAfter: { hr: 62, sbp: 128, dbp: 74 },
+      },
+      {
+        id: 's3',
+        kind: 'most-accurate',
+        prompt: 'Best imaging study?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'CT angiography of the chest/abdomen/pelvis', verdict: 'best', why: 'Fast, ~100% sensitive, maps extent and branch involvement.' },
+          { id: 'b', text: 'Chest X-ray to look for a wide mediastinum', verdict: 'neutral', why: 'Normal in ~15–20% — cannot exclude dissection.' },
+          { id: 'c', text: 'MRI aorta', verdict: 'neutral', why: 'Accurate but slow; for stable follow-up, not the emergency.' },
+          { id: 'd', text: 'TEE at bedside', verdict: 'good', why: 'Excellent when the patient is too unstable to travel to CT.' },
+        ],
+        reveal: 'CTA: Stanford type A dissection from the aortic root to the arch.',
+      },
+      {
+        id: 's4',
+        kind: 'next-step',
+        prompt: 'Next step?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Emergency cardiothoracic surgery', verdict: 'best', why: 'Type A mortality rises ~1–2% per hour without surgery.' },
+          { id: 'b', text: 'Medical management in the ICU', verdict: 'harmful', why: 'Medical therapy is for uncomplicated type B, not type A.' },
+          { id: 'c', text: 'Cardiac catheterization', verdict: 'harmful', why: 'Delays surgery and risks extending the dissection.' },
+        ],
+      },
+    ],
+    debrief: [
+      'Pain + pulse/BP differential = ADD-RS ≥2 → CTA, no D-dimer.',
+      'β-blocker first (HR <60), then vasodilator (SBP <120).',
+      'Type A → surgery. Stop all antithrombotics.',
+    ],
+  },
+  {
+    id: 'case-pe',
     conditionId: 'pulmonary-embolism',
-    title: 'Sudden Dyspnea Post-Flight',
-    presentation: `A 42-year-old woman presents with sudden onset dyspnea and pleuritic chest pain that started 2 hours after a long international flight. She has no significant past medical history but is on oral contraceptives. She appears anxious and tachypneic.`,
-    vitals: {
-      hr: 115,
-      bp: '128/76',
-      rr: 26,
-      temp: 37.4,
-      spo2: 91
-    },
-    correctStabilization: [
-      'Oxygen to maintain SpO2 >90%',
-      'IV access',
-      'Anticoagulation if high suspicion'
+    title: 'Breathless after knee surgery',
+    setting: 'Emergency department',
+    difficulty: 2,
+    presentation:
+      '48-year-old woman, 10 days after knee arthroscopy. Sudden dyspnea and right pleuritic pain. Swollen right calf. Alert.',
+    vitals: { hr: 116, sbp: 124, dbp: 78, rr: 26, spo2: 91, temp: 37.4 },
+    stages: [
+      {
+        id: 's1',
+        kind: 'first-test',
+        prompt: 'Wells score is 7.5 (DVT signs, PE most likely, HR >100). Next test?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'CT pulmonary angiography', verdict: 'best', why: 'PE likely (Wells >4) → imaging directly.' },
+          { id: 'b', text: 'D-dimer', verdict: 'harmful', why: 'A negative D-dimer cannot exclude PE at high probability; it wastes time.' },
+          { id: 'c', text: 'Apply PERC', verdict: 'harmful', why: 'PERC is only for low pretest probability.' },
+          { id: 'd', text: 'Leg ultrasound only', verdict: 'neutral', why: 'Positive would justify treatment, but it does not stratify the PE.' },
+        ],
+      },
+      {
+        id: 's2',
+        kind: 'stabilize',
+        prompt: 'CTPA will take 40 minutes. Meanwhile?',
+        multi: true,
+        options: [
+          { id: 'a', text: 'Start LMWH now (no bleeding contraindication)', verdict: 'best', why: 'Anticoagulate while waiting when probability is high.' },
+          { id: 'b', text: 'Oxygen to SpO₂ ≥90%', verdict: 'best', why: 'Treat hypoxemia.' },
+          { id: 'c', text: '2 L fluid bolus', verdict: 'harmful', why: 'Volume overload dilates a strained RV and worsens output.' },
+          { id: 'd', text: 'Alteplase 100 mg empirically', verdict: 'harmful', why: 'She is normotensive — systemic lytics are not indicated.' },
+        ],
+        reveal: 'CTPA: bilateral main pulmonary artery emboli, RV:LV ratio 1.3. Troponin elevated. BP 124/78, lactate 1.4.',
+      },
+      {
+        id: 's3',
+        kind: 'interpret',
+        prompt: 'AHA/ACC 2026 severity category?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Category C — RV dysfunction + positive biomarker, normotensive, no hypoperfusion', verdict: 'best', why: 'Elevated risk without shock (formerly "submassive").' },
+          { id: 'b', text: 'Category E — give lytics', verdict: 'harmful', why: 'E requires persistent hypotension or cardiogenic shock.' },
+          { id: 'c', text: 'Category A — discharge on apixaban', verdict: 'harmful', why: 'RV strain and troponin rise exclude outpatient care.' },
+        ],
+      },
+      {
+        id: 's4',
+        kind: 'next-step',
+        prompt: 'Disposition and therapy?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Admit to a monitored bed, continue LMWH, PERT consultation', verdict: 'best', why: 'Watch for decompensation; reperfusion only if she deteriorates.' },
+          { id: 'b', text: 'Full-dose tenecteplase to prevent decompensation', verdict: 'harmful', why: 'PEITHO: prevented collapse but ~2% hemorrhagic stroke; no mortality benefit.' },
+          { id: 'c', text: 'IVC filter', verdict: 'neutral', why: 'Only if anticoagulation is contraindicated.' },
+        ],
+      },
     ],
-    correctInitialTests: [
-      'Wells score calculation',
-      'D-dimer',
-      'ECG',
-      'Chest X-ray'
+    debrief: [
+      'Probability decides the test: likely → CTPA, not D-dimer.',
+      'Anticoagulate while waiting; avoid large fluid boluses.',
+      'RV strain + troponin without hypotension = Category C → monitor, PERT, no lytics.',
     ],
-    correctMostAccurateTest: 'CT pulmonary angiography (CTPA)',
-    feedback: {
-      stabilization: 'Provide supplemental oxygen for hypoxemia. If clinical suspicion is high (recent flight, OCPs, pleuritic chest pain), consider starting anticoagulation before imaging if no contraindications.',
-      initialTests: 'Risk stratify first using Wells or PERC. D-dimer is useful if low-to-moderate risk. ECG may show tachycardia or S1Q3T3 pattern. CXR often normal but helps exclude other causes.',
-      mostAccurateTest: 'CTPA is the gold standard imaging modality for PE diagnosis. V/Q scan is an alternative if contrast is contraindicated.'
-    }
   },
   {
-    id: 'case-stroke-1',
-    conditionId: 'stroke-ischemic',
-    title: 'Sudden Weakness and Slurred Speech',
-    presentation: `A 67-year-old male with atrial fibrillation (not on anticoagulation) presents with sudden onset right-sided weakness and slurred speech that began 90 minutes ago while watching TV. His wife noticed he couldn't lift his right arm. NIHSS score is 8.`,
-    vitals: {
-      hr: 88,
-      bp: '182/94',
-      rr: 16,
-      temp: 36.8,
-      spo2: 98
-    },
-    correctStabilization: [
-      'Airway assessment',
-      'Permissive hypertension (do not lower BP unless >220/120)',
-      'IV access',
-      'NPO',
-      'Glucose check'
-    ],
-    correctInitialTests: [
-      'STAT non-contrast head CT',
-      'Glucose',
-      'PT/INR, PTT',
-      'CBC',
-      'ECG'
-    ],
-    correctMostAccurateTest: 'MRI brain with diffusion-weighted imaging (DWI)',
-    feedback: {
-      stabilization: 'Do NOT lower blood pressure unless >220/120 mmHg - permissive hypertension maintains cerebral perfusion. Check glucose immediately (hypoglycemia can mimic stroke). Keep patient NPO in case of dysphagia.',
-      initialTests: 'Non-contrast CT is FIRST to exclude hemorrhage before considering tPA. Must be done STAT. Glucose, coags, and CBC needed before tPA. ECG may reveal AF.',
-      mostAccurateTest: 'MRI with DWI is most sensitive for acute ischemic stroke (shows restricted diffusion). However, CT is first because it is faster and adequate to exclude hemorrhage for tPA decision. Patient is within tPA window (4.5 hours).'
-    }
-  },
-  {
-    id: 'case-dka-1',
-    conditionId: 'dka',
-    title: 'Abdominal Pain and Altered Mental Status in Diabetic',
-    presentation: `A 28-year-old woman with type 1 diabetes presents with 2 days of polyuria, polydipsia, nausea, vomiting, and abdominal pain. She ran out of insulin 3 days ago. She is lethargic and has deep, rapid breathing. Her breath has a fruity odor.`,
-    vitals: {
-      hr: 118,
-      bp: '98/62',
-      rr: 28,
-      temp: 37.2,
-      spo2: 99
-    },
-    correctStabilization: [
-      'Aggressive IV normal saline',
-      'IV insulin (AFTER fluids started)',
-      'Potassium monitoring and replacement',
-      'Identify precipitant'
-    ],
-    correctInitialTests: [
-      'Basic metabolic panel',
-      'Glucose',
-      'Venous blood gas',
-      'Beta-hydroxybutyrate or urine ketones',
-      'Anion gap calculation'
-    ],
-    correctMostAccurateTest: 'Beta-hydroxybutyrate',
-    feedback: {
-      stabilization: 'Start IV fluids FIRST - this is the most important initial intervention. Start insulin AFTER fluids to avoid vascular collapse. Monitor potassium closely and replace as needed (insulin drives K into cells). Kussmaul respirations (deep rapid breathing) are compensatory.',
-      initialTests: 'BMP shows elevated glucose, elevated anion gap, and helps calculate gap. VBG adequate for pH assessment (no need for ABG). Beta-hydroxybutyrate is preferred over urine ketones. Diagnosis requires: glucose >250, pH <7.3, and positive ketones.',
-      mostAccurateTest: 'Beta-hydroxybutyrate is the most specific marker of ketosis and guides resolution. Urine ketones can remain positive even after ketoacidosis resolves.'
-    }
-  },
-  {
-    id: 'case-sepsis-1',
+    id: 'case-sepsis',
     conditionId: 'sepsis',
-    title: 'Fever and Hypotension in Elderly Patient',
-    presentation: `A 74-year-old woman from a nursing home presents with fever, confusion, and decreased urine output for 1 day. She has a history of recurrent UTIs and dementia. She appears ill and has warm, flushed skin.`,
-    vitals: {
-      hr: 124,
-      bp: '84/52',
-      rr: 24,
-      temp: 38.9,
-      spo2: 94
-    },
-    correctStabilization: [
-      'IV fluid resuscitation (30mL/kg crystalloid)',
-      'Broad-spectrum IV antibiotics within 1 hour',
-      'Blood cultures BEFORE antibiotics',
-      'Lactate level',
-      'Vasopressors if hypotension persists'
+    title: 'Confused, febrile and hypotensive',
+    setting: 'Emergency department',
+    difficulty: 1,
+    presentation:
+      '78-year-old woman from home, 2 days of dysuria, now confused. Warm peripheries, capillary refill 4 s. Weight 60 kg.',
+    vitals: { hr: 118, sbp: 84, dbp: 46, rr: 26, spo2: 94, temp: 39.1 },
+    extras: [{ label: 'Lactate', value: '4.6 mmol/L' }],
+    stages: [
+      {
+        id: 's1',
+        kind: 'stabilize',
+        prompt: 'First hour — select all that apply.',
+        multi: true,
+        options: [
+          { id: 'a', text: 'Blood cultures ×2, then broad-spectrum antibiotics within 1 hour', verdict: 'best', why: 'Each hour of delay in septic shock raises mortality.' },
+          { id: 'b', text: 'Balanced crystalloid ~1.8 L (30 mL/kg) over 3 h with reassessment', verdict: 'best', why: 'SSC 2026: at least 30 mL/kg in the first 3 h for hypoperfusion.' },
+          { id: 'c', text: 'Repeat lactate in 2–4 h', verdict: 'good', why: 'Lactate clearance guides resuscitation.' },
+          { id: 'd', text: 'Wait for urine culture before antibiotics', verdict: 'harmful', why: 'Never delay antibiotics in shock.' },
+          { id: 'e', text: 'Procalcitonin to decide whether to start antibiotics', verdict: 'harmful', why: 'SSC recommends against — treat on clinical grounds.' },
+        ],
+        vitalsAfter: { hr: 110, sbp: 86, dbp: 48 },
+      },
+      {
+        id: 's2',
+        kind: 'next-step',
+        prompt: 'After 1.8 L, MAP is 60 and lungs have new crackles. Next?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Norepinephrine through a good peripheral IV, MAP ≥65', verdict: 'best', why: 'Do not delay vasopressors for a central line.' },
+          { id: 'b', text: 'Another 2 L bolus', verdict: 'harmful', why: 'Not fluid-responsive and congested — more fluid causes harm.', harm: { vitals: { spo2: 86, rr: 32 }, message: 'SpO₂ falls to 86% with diffuse B-lines.' } },
+          { id: 'c', text: 'Dopamine first-line', verdict: 'harmful', why: 'More arrhythmias than norepinephrine (SOAP II).' },
+        ],
+        vitalsAfter: { hr: 100, sbp: 102, dbp: 56 },
+      },
+      {
+        id: 's3',
+        kind: 'most-accurate',
+        prompt: 'Urinalysis shows pyuria. What else must you look for?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Obstruction — bedside ultrasound for hydronephrosis', verdict: 'best', why: 'Infected obstructed kidney needs drainage (source control).' },
+          { id: 'b', text: 'Nothing — antibiotics will treat it', verdict: 'harmful', why: 'Antibiotics fail without source control.' },
+          { id: 'c', text: 'Chest CT', verdict: 'neutral', why: 'Not indicated with a clear urinary source and clear chest.' },
+        ],
+        reveal: 'Moderate right hydronephrosis with an obstructing ureteral stone.',
+      },
+      {
+        id: 's4',
+        kind: 'next-step',
+        prompt: 'Norepinephrine is at 0.3 µg/kg/min. Next?',
+        multi: true,
+        options: [
+          { id: 'a', text: 'Urgent urology/IR decompression (stent or nephrostomy)', verdict: 'best', why: 'Source control within hours.' },
+          { id: 'b', text: 'Add vasopressin 0.03 U/min', verdict: 'good', why: 'Recommended when norepinephrine reaches 0.25–0.5 µg/kg/min.' },
+          { id: 'c', text: 'Hydrocortisone 200 mg/day', verdict: 'good', why: 'For ongoing vasopressor requirement.' },
+          { id: 'd', text: 'Empirical antifungal', verdict: 'harmful', why: 'SSC 2026 suggests against routine empirical antifungals.' },
+        ],
+      },
     ],
-    correctInitialTests: [
-      'Blood cultures (2 sets)',
-      'Lactate',
-      'CBC',
-      'Basic metabolic panel',
-      'Urinalysis and culture',
-      'Chest X-ray'
+    debrief: [
+      'Cultures → antibiotics ≤1 h; ~30 mL/kg with reassessment.',
+      'Stop fluids when not responsive or congested; start norepinephrine peripherally.',
+      'Find and control the source (obstructed kidney → decompress).',
     ],
-    correctMostAccurateTest: 'Blood culture and source culture',
-    feedback: {
-      stabilization: 'This is septic shock. Give 30mL/kg IV crystalloid rapidly (about 2L for average adult). Start broad-spectrum antibiotics within 1 hour BUT get blood cultures first. If hypotension persists after fluids, start vasopressors (norepinephrine first-line). Lactate helps assess severity and guides resuscitation.',
-      initialTests: 'Draw 2 sets of blood cultures from different sites before antibiotics. Lactate >2 suggests tissue hypoperfusion. CBC, CMP guide management. UA/UCx likely source given history. CXR rules out pneumonia.',
-      mostAccurateTest: 'Culture from the suspected source (blood, urine) is gold standard for identifying the pathogen and guiding antibiotic therapy. However, do not delay empiric antibiotics waiting for culture results.'
-    }
   },
   {
-    id: 'case-upper-gi-bleed-1',
+    id: 'case-dka',
+    conditionId: 'dka',
+    title: 'Vomiting teenager, deep breathing',
+    setting: 'Emergency department',
+    difficulty: 2,
+    presentation:
+      '19-year-old with type 1 diabetes, insulin pump failure for 18 h. Vomiting, abdominal pain, deep sighing respirations. Weight 70 kg.',
+    vitals: { hr: 124, sbp: 102, dbp: 64, rr: 30, spo2: 99, temp: 37.0 },
+    extras: [
+      { label: 'Glucose', value: '486 mg/dL' },
+      { label: 'VBG pH / HCO₃⁻', value: '7.08 / 6' },
+      { label: 'β-OHB', value: '6.8 mmol/L' },
+      { label: 'K⁺', value: '3.2 mEq/L' },
+      { label: 'Na⁺ / Cl⁻', value: '131 / 97' },
+    ],
+    stages: [
+      {
+        id: 's1',
+        kind: 'interpret',
+        prompt: 'Anion gap and diagnosis?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Gap 28 — severe DKA', verdict: 'best', why: '131 − (97 + 6) = 28; pH <7.0 is severe.' },
+          { id: 'b', text: 'Gap 12 — HHS', verdict: 'harmful', why: 'Miscalculated; ketonemia and acidosis define DKA.' },
+          { id: 'c', text: 'Normal gap — RTA', verdict: 'harmful', why: 'The gap is markedly elevated.' },
+        ],
+      },
+      {
+        id: 's2',
+        kind: 'stabilize',
+        prompt: 'K⁺ is 3.2. Your orders?',
+        multi: true,
+        options: [
+          { id: 'a', text: 'Balanced crystalloid 1–1.5 L over the first hour', verdict: 'best', why: 'Fluids first — they also lower glucose.' },
+          { id: 'b', text: 'IV potassium replacement now', verdict: 'best', why: 'K⁺ <3.5 → replace before insulin.' },
+          { id: 'c', text: 'Insulin 0.1 U/kg/h immediately', verdict: 'harmful', why: 'Insulin drives K⁺ into cells → life-threatening hypokalemia.', harm: { vitals: { hr: 140 }, message: 'Monitor: frequent PVCs; repeat K⁺ 2.4.' } },
+          { id: 'd', text: 'Sodium bicarbonate', verdict: 'neutral', why: 'Only if pH <7.0; pH is 7.08.' },
+        ],
+        vitalsAfter: { hr: 112, sbp: 112, dbp: 68 },
+      },
+      {
+        id: 's3',
+        kind: 'next-step',
+        prompt: 'Two hours later: K⁺ 3.9, glucose 240. Next?',
+        multi: true,
+        options: [
+          { id: 'a', text: 'Start/continue insulin 0.1 U/kg/h', verdict: 'best', why: 'K⁺ ≥3.5 → insulin can run.' },
+          { id: 'b', text: 'Add dextrose (D5–D10)', verdict: 'best', why: 'Glucose <250 → dextrose so insulin can keep clearing ketones.' },
+          { id: 'c', text: 'Stop insulin because glucose is near normal', verdict: 'harmful', why: 'The target is resolution of ketoacidosis, not glucose.' },
+          { id: 'd', text: 'Add 20–30 mEq K⁺ per liter of fluid', verdict: 'good', why: 'K⁺ 3.5–5.0 → maintain with replacement.' },
+        ],
+      },
+      {
+        id: 's4',
+        kind: 'most-accurate',
+        prompt: 'How do you know DKA has resolved?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'β-OHB <0.6 mmol/L and pH ≥7.3 or HCO₃⁻ ≥18', verdict: 'best', why: 'ADA 2024 resolution criteria.' },
+          { id: 'b', text: 'Urine ketones negative', verdict: 'harmful', why: 'Urine ketones lag and miss β-OHB.' },
+          { id: 'c', text: 'Glucose <200', verdict: 'harmful', why: 'Glucose normalizes long before acidosis.' },
+        ],
+      },
+    ],
+    debrief: [
+      'Fluids → check K⁺ → insulin only when K⁺ ≥3.5.',
+      'Add dextrose at glucose <250 and keep insulin running.',
+      'Resolution = β-OHB <0.6 + pH ≥7.3 or HCO₃⁻ ≥18; overlap basal insulin 1–2 h.',
+    ],
+  },
+  {
+    id: 'case-stroke',
+    conditionId: 'stroke-ischemic',
+    title: 'Sudden aphasia at breakfast',
+    setting: 'Emergency department (thrombectomy-capable)',
+    difficulty: 3,
+    presentation:
+      '71-year-old woman, last known well 90 minutes ago. Global aphasia, right hemiplegia, left gaze deviation. On no anticoagulants. Weight 70 kg.',
+    vitals: { hr: 88, sbp: 196, dbp: 104, rr: 18, spo2: 96, temp: 36.6 },
+    extras: [{ label: 'NIHSS', value: '19' }],
+    stages: [
+      {
+        id: 's1',
+        kind: 'first-test',
+        prompt: 'Before imaging, what must you check?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Fingerstick glucose', verdict: 'best', why: 'Hypoglycemia mimics stroke; it is the only mandatory lab before lysis.' },
+          { id: 'b', text: 'INR and platelets', verdict: 'neutral', why: 'Needed only if anticoagulant use or coagulopathy is suspected.' },
+          { id: 'c', text: 'Creatinine before CTA', verdict: 'harmful', why: 'Do not delay vessel imaging for renal function.' },
+        ],
+        reveal: 'Glucose 132. CT: no hemorrhage, ASPECTS 8. CTA: left M1 occlusion.',
+      },
+      {
+        id: 's2',
+        kind: 'stabilize',
+        prompt: 'BP 196/104 and she qualifies for lysis. Now?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Labetalol 10–20 mg IV or nicardipine to <185/110, then lyse', verdict: 'best', why: 'BP must be <185/110 before thrombolysis.' },
+          { id: 'b', text: 'Lyse now; BP doesn’t matter', verdict: 'harmful', why: 'Uncontrolled BP increases symptomatic hemorrhage.' },
+          { id: 'c', text: 'Lower to SBP <140', verdict: 'harmful', why: 'Aggressive lowering reduces penumbral perfusion and worsened outcomes after thrombectomy.' },
+        ],
+        vitalsAfter: { sbp: 176, dbp: 96 },
+      },
+      {
+        id: 's3',
+        kind: 'next-step',
+        prompt: 'Thrombolytic choice?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Tenecteplase 0.25 mg/kg (17.5 mg) single bolus', verdict: 'best', why: '2026 AHA/ASA: as effective as alteplase, single bolus simplifies drip-and-ship.' },
+          { id: 'b', text: 'Tenecteplase 0.4 mg/kg', verdict: 'harmful', why: 'Higher dose increased hemorrhage; not recommended.' },
+          { id: 'c', text: 'Skip lysis because thrombectomy is available', verdict: 'neutral', why: 'Bridging lysis remains standard when eligible and does not delay thrombectomy.' },
+        ],
+      },
+      {
+        id: 's4',
+        kind: 'most-accurate',
+        prompt: 'Left M1 occlusion. Next?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Mechanical thrombectomy immediately', verdict: 'best', why: 'LVO → thrombectomy (NNT ~3 for functional independence).' },
+          { id: 'b', text: 'Admit to stroke unit and watch', verdict: 'harmful', why: 'Withholding thrombectomy in LVO loses the largest treatment effect in stroke.' },
+          { id: 'c', text: 'MRI before thrombectomy', verdict: 'harmful', why: 'Delays reperfusion; CT/CTA are sufficient in the early window.' },
+        ],
+      },
+    ],
+    debrief: [
+      'Glucose, then CT + CTA together.',
+      'BP <185/110 before lysis, <180/105 after — not lower.',
+      'Tenecteplase 0.25 mg/kg + thrombectomy for LVO.',
+    ],
+  },
+  {
+    id: 'case-anaphylaxis',
+    conditionId: 'anaphylaxis',
+    title: 'Hives and wheeze after a cashew',
+    setting: 'Urgent care → ED',
+    difficulty: 1,
+    presentation:
+      '24-year-old woman with asthma ate a cashew 10 minutes ago. Diffuse urticaria, lip swelling, wheeze, hoarse voice, lightheaded. Weight 60 kg.',
+    vitals: { hr: 128, sbp: 82, dbp: 44, rr: 28, spo2: 92, temp: 36.9 },
+    stages: [
+      {
+        id: 's1',
+        kind: 'stabilize',
+        prompt: 'First drug?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Epinephrine 0.5 mg IM (1 mg/mL) in the anterolateral thigh', verdict: 'best', why: 'First-line; no absolute contraindication.' },
+          { id: 'b', text: 'Diphenhydramine 50 mg IV', verdict: 'harmful', why: 'Does not reverse airway edema or shock; delays epinephrine.', harm: { vitals: { sbp: 70, spo2: 89 }, message: 'Stridor appears; BP 70/40.' } },
+          { id: 'c', text: 'Methylprednisolone 125 mg IV', verdict: 'harmful', why: 'Onset hours; does not prevent biphasic reactions.' },
+          { id: 'd', text: 'Epinephrine 1 mg IV push', verdict: 'harmful', why: 'Cardiac-arrest dose — causes arrhythmias, MI and stroke in patients with a pulse.' },
+        ],
+        vitalsAfter: { hr: 118, sbp: 94, dbp: 54, spo2: 94 },
+      },
+      {
+        id: 's2',
+        kind: 'next-step',
+        prompt: 'After 5 minutes she is still hypotensive. Next?',
+        multi: true,
+        options: [
+          { id: 'a', text: 'Repeat IM epinephrine', verdict: 'best', why: 'Repeat every 5–15 minutes.' },
+          { id: 'b', text: 'Lie flat with legs raised; 1–2 L crystalloid', verdict: 'best', why: 'Massive vasodilation and capillary leak.' },
+          { id: 'c', text: 'Nebulized albuterol for wheeze', verdict: 'good', why: 'Adjunct for bronchospasm after epinephrine.' },
+          { id: 'd', text: 'Sit her up and walk her to the bathroom', verdict: 'harmful', why: 'Sudden upright posture can cause cardiac arrest ("empty ventricle").' },
+        ],
+        vitalsAfter: { hr: 104, sbp: 108, dbp: 64, spo2: 97 },
+      },
+      {
+        id: 's3',
+        kind: 'next-step',
+        prompt: 'If still hypotensive after two IM doses and fluids?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Epinephrine infusion, titrated', verdict: 'best', why: 'Refractory anaphylaxis → IV infusion with monitoring.' },
+          { id: 'b', text: 'More antihistamines', verdict: 'harmful', why: 'No effect on shock.' },
+          { id: 'c', text: 'Glucagon', verdict: 'neutral', why: 'Only if on β-blockers.' },
+        ],
+      },
+      {
+        id: 's4',
+        kind: 'next-step',
+        prompt: 'She recovers. Discharge plan?',
+        multi: true,
+        options: [
+          { id: 'a', text: 'Observe (needed ≥2 doses → extended observation)', verdict: 'best', why: 'Higher risk of biphasic reaction.' },
+          { id: 'b', text: 'Two epinephrine auto-injectors + training', verdict: 'best', why: 'Every patient with anaphylaxis leaves with them.' },
+          { id: 'c', text: 'Allergy referral', verdict: 'good', why: 'Confirm trigger, action plan.' },
+          { id: 'd', text: 'Tryptase 1–2 h after onset', verdict: 'good', why: 'Supports the diagnosis; compare with baseline later.' },
+        ],
+      },
+    ],
+    debrief: [
+      'Epinephrine IM, thigh, 0.01 mg/kg (max 0.5 mg) — repeat every 5–15 min.',
+      'Antihistamines/steroids are adjuncts and do not prevent biphasic reactions.',
+      'Never IV-push 1 mg epinephrine in a patient with a pulse.',
+    ],
+  },
+  {
+    id: 'case-hyperkalemia',
+    conditionId: 'hyperkalemia',
+    title: 'Missed dialysis, wide QRS',
+    setting: 'Emergency department',
+    difficulty: 2,
+    presentation:
+      '58-year-old on hemodialysis, missed two sessions. Weak and nauseated. Monitor shows a wide, slow rhythm.',
+    vitals: { hr: 46, sbp: 104, dbp: 62, rr: 18, spo2: 97, temp: 36.5 },
+    extras: [
+      { label: 'K⁺ (VBG)', value: '7.8 mEq/L' },
+      { label: 'ECG', value: 'Peaked T, absent P, QRS 160 ms' },
+      { label: 'Glucose', value: '96 mg/dL' },
+    ],
+    stages: [
+      {
+        id: 's1',
+        kind: 'stabilize',
+        prompt: 'First drug?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Calcium gluconate 10% 30 mL IV', verdict: 'best', why: 'Stabilizes the myocardium within minutes.' },
+          { id: 'b', text: 'Sodium polystyrene sulfonate', verdict: 'harmful', why: 'Hours to work; colonic necrosis risk.', harm: { vitals: { hr: 30, sbp: 70 }, message: 'Rhythm degenerates toward a sine wave.' } },
+          { id: 'c', text: 'Insulin + glucose first', verdict: 'neutral', why: 'Needed, but calcium comes first with this ECG.' },
+        ],
+        vitalsAfter: { hr: 60, sbp: 112, dbp: 66 },
+      },
+      {
+        id: 's2',
+        kind: 'next-step',
+        prompt: 'QRS narrows. Shift potassium — select all.',
+        multi: true,
+        options: [
+          { id: 'a', text: 'Regular insulin 5 U IV + 25 g glucose', verdict: 'best', why: 'Lower insulin dose in ESKD reduces hypoglycemia.' },
+          { id: 'b', text: 'Albuterol 10–20 mg nebulized', verdict: 'best', why: 'Additive to insulin.' },
+          { id: 'c', text: 'Hourly glucose for 6 h', verdict: 'good', why: 'Hypoglycemia is common, especially in ESKD.' },
+          { id: 'd', text: 'Furosemide 80 mg IV', verdict: 'neutral', why: 'Anuric dialysis patient — no effect.' },
+        ],
+      },
+      {
+        id: 's3',
+        kind: 'most-accurate',
+        prompt: 'Definitive therapy?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Urgent hemodialysis', verdict: 'best', why: 'Only reliable removal in anuric ESKD.' },
+          { id: 'b', text: 'Repeat insulin every hour instead', verdict: 'harmful', why: 'Shifting is temporary; potassium rebounds.' },
+          { id: 'c', text: 'Sodium bicarbonate infusion', verdict: 'neutral', why: 'Minimal acute effect unless acidotic; sodium/volume load.' },
+        ],
+      },
+    ],
+    debrief: [
+      'ECG changes → calcium first (stabilize).',
+      'Shift with insulin + glucose (5 U in ESKD) and albuterol.',
+      'Remove: dialysis in ESKD; binders or diuretics if making urine.',
+    ],
+  },
+  {
+    id: 'case-variceal',
     conditionId: 'upper-gi-bleed',
-    title: 'Hematemesis and Melena',
-    presentation: `A 56-year-old man with cirrhosis and known esophageal varices presents with multiple episodes of hematemesis over the past 2 hours. He has also noticed black, tarry stools for 2 days. He takes no medications currently. He appears pale and diaphoretic.`,
-    vitals: {
-      hr: 128,
-      bp: '88/58',
-      rr: 22,
-      temp: 36.5,
-      spo2: 96
-    },
-    correctStabilization: [
-      'Two large-bore IVs',
-      'Aggressive crystalloid resuscitation',
-      'Type and cross-match',
-      'Transfuse PRBCs',
-      'IV PPI',
-      'Octreotide (for variceal bleeding)',
-      'Antibiotics (for variceal bleeding)'
+    title: 'Cirrhosis and hematemesis',
+    setting: 'Emergency department',
+    difficulty: 2,
+    presentation:
+      '52-year-old man with alcohol-related cirrhosis vomiting bright red blood. Ascites, spider angiomas. Alert.',
+    vitals: { hr: 122, sbp: 92, dbp: 58, rr: 22, spo2: 96, temp: 36.6 },
+    extras: [
+      { label: 'Hb', value: '7.6 g/dL' },
+      { label: 'INR / platelets', value: '1.8 / 72k' },
     ],
-    correctInitialTests: [
-      'CBC',
-      'Type and cross-match',
-      'PT/INR, PTT',
-      'Basic metabolic panel',
-      'Liver function tests'
+    stages: [
+      {
+        id: 's1',
+        kind: 'stabilize',
+        prompt: 'Select all appropriate initial measures.',
+        multi: true,
+        options: [
+          { id: 'a', text: 'Two large-bore IVs, crossmatch', verdict: 'best', why: 'Prepare for ongoing bleeding.' },
+          { id: 'b', text: 'Octreotide 50 µg bolus + 50 µg/h', verdict: 'best', why: 'Reduces portal pressure in suspected variceal bleeding.' },
+          { id: 'c', text: 'Ceftriaxone 1 g IV', verdict: 'best', why: 'Prophylactic antibiotics reduce infection, rebleeding and mortality in cirrhosis.' },
+          { id: 'd', text: 'Tranexamic acid', verdict: 'harmful', why: 'HALT-IT: no benefit and more venous thrombosis.' },
+          { id: 'e', text: 'FFP to correct INR before endoscopy', verdict: 'harmful', why: 'INR does not reflect bleeding risk in cirrhosis; FFP raises portal pressure.' },
+        ],
+      },
+      {
+        id: 's2',
+        kind: 'interpret',
+        prompt: 'Hb 7.6, no cardiac disease. Transfuse?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Transfuse to keep Hb 7–8; avoid overtransfusion', verdict: 'best', why: 'Restrictive transfusion lowered mortality and rebleeding (Villanueva 2013).' },
+          { id: 'b', text: 'Transfuse to Hb >10', verdict: 'harmful', why: 'Raises portal pressure and rebleeding.' },
+          { id: 'c', text: 'Never transfuse until Hb <6', verdict: 'neutral', why: 'Too restrictive in active bleeding with tachycardia.' },
+        ],
+      },
+      {
+        id: 's3',
+        kind: 'most-accurate',
+        prompt: 'Timing of endoscopy?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'EGD within 12 h after resuscitation, with band ligation', verdict: 'best', why: 'Variceal bleeding: endoscopy ≤12 h.' },
+          { id: 'b', text: 'Elective EGD next week', verdict: 'harmful', why: 'Active variceal bleeding needs urgent endoscopy.' },
+          { id: 'c', text: 'CT angiography first', verdict: 'neutral', why: 'Useful for lower GI or obscure bleeding; endoscopy diagnoses and treats varices.' },
+        ],
+      },
+      {
+        id: 's4',
+        kind: 'next-step',
+        prompt: 'Banding done; Child-Pugh C10. Next step to prevent rebleeding and death?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Pre-emptive TIPS within 72 h', verdict: 'best', why: 'Child C10–13 or B >7 with active bleeding: pre-emptive TIPS improves survival.' },
+          { id: 'b', text: 'Discharge on PPI only', verdict: 'harmful', why: 'Varices need nonselective β-blocker and banding program.' },
+        ],
+      },
     ],
-    correctMostAccurateTest: 'Upper endoscopy (EGD)',
-    feedback: {
-      stabilization: 'Patient is in hemorrhagic shock. Get 2 large-bore IVs immediately. Resuscitate aggressively with crystalloid and blood products. Given history of varices, start octreotide and prophylactic antibiotics (ceftriaxone). PPI infusion for all upper GI bleeds. Reverse coagulopathy.',
-      initialTests: 'CBC shows degree of anemia. Type and cross for transfusion. Coags assess bleeding risk and guide reversal. LFTs confirm cirrhosis and help assess synthetic function.',
-      mostAccurateTest: 'EGD is both diagnostic and therapeutic. Perform urgently (within 24h, sooner if high-risk). Can band varices, inject bleeding ulcers, or cauterize bleeding sources.'
-    }
-  }
+    debrief: [
+      'Cirrhosis + GI bleed: octreotide + ceftriaxone + restrictive transfusion.',
+      'No TXA, no reflex FFP.',
+      'EGD ≤12 h; consider pre-emptive TIPS in high-risk patients.',
+    ],
+  },
+  {
+    id: 'case-ectopic',
+    conditionId: 'ectopic-pregnancy',
+    title: 'Syncope and pelvic pain',
+    setting: 'Emergency department',
+    difficulty: 1,
+    presentation: '27-year-old woman fainted at work. Left lower-quadrant pain, shoulder-tip pain. Last period 7 weeks ago.',
+    vitals: { hr: 128, sbp: 84, dbp: 50, rr: 22, spo2: 98, temp: 36.6 },
+    stages: [
+      {
+        id: 's1',
+        kind: 'first-test',
+        prompt: 'First test?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Urine pregnancy test (point-of-care)', verdict: 'best', why: 'Minutes to result; positive changes everything.' },
+          { id: 'b', text: 'CT abdomen/pelvis', verdict: 'harmful', why: 'Delays diagnosis and irradiates a possible pregnancy.' },
+          { id: 'c', text: 'Quantitative β-hCG and wait', verdict: 'neutral', why: 'Useful later; qualitative test is faster now.' },
+        ],
+        reveal: 'Urine hCG positive. Bedside FAST: free fluid in Morison pouch.',
+      },
+      {
+        id: 's2',
+        kind: 'next-step',
+        prompt: 'Positive hCG, hypotension, free fluid. Next?',
+        multi: true,
+        options: [
+          { id: 'a', text: 'Emergency gynecology/OR now', verdict: 'best', why: 'Ruptured ectopic with shock → surgery without further tests.' },
+          { id: 'b', text: 'Activate massive transfusion; two large-bore IVs', verdict: 'best', why: 'Hemorrhagic shock.' },
+          { id: 'c', text: 'Formal transvaginal ultrasound first', verdict: 'harmful', why: 'Delays surgery in an unstable patient.' },
+          { id: 'd', text: 'Methotrexate 50 mg/m²', verdict: 'harmful', why: 'Only for stable, unruptured ectopic.' },
+        ],
+      },
+      {
+        id: 's3',
+        kind: 'next-step',
+        prompt: 'Blood type O-negative. What else?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Anti-D immune globulin', verdict: 'best', why: 'Rh(D)-negative with bleeding in pregnancy → prevent alloimmunization (per protocol).' },
+          { id: 'b', text: 'Nothing else', verdict: 'neutral', why: 'Rh status matters for future pregnancies.' },
+        ],
+      },
+    ],
+    debrief: [
+      'Pregnancy test for every person of reproductive age with pain, bleeding or syncope.',
+      'Positive hCG + free fluid + shock → OR, no more imaging.',
+      'Methotrexate only for stable, unruptured ectopics.',
+    ],
+  },
+  {
+    id: 'case-trauma',
+    conditionId: 'major-trauma',
+    title: 'Motorcycle crash, thigh wound pumping',
+    setting: 'Trauma bay',
+    difficulty: 3,
+    presentation:
+      '32-year-old motorcyclist; deep right thigh laceration spurting blood. Pelvis unstable on gentle compression. GCS 13. 40 min since injury.',
+    vitals: { hr: 138, sbp: 78, dbp: 46, rr: 30, spo2: 94, temp: 35.6 },
+    stages: [
+      {
+        id: 's1',
+        kind: 'stabilize',
+        prompt: 'First action?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Tourniquet high and tight on the thigh', verdict: 'best', why: 'xABCDE: catastrophic external hemorrhage first.' },
+          { id: 'b', text: 'Intubate first', verdict: 'harmful', why: 'Induction in hemorrhagic shock without hemorrhage control causes arrest.', harm: { vitals: { sbp: 52, hr: 150 }, message: 'Post-induction: SBP 52, impending arrest.' } },
+          { id: 'c', text: 'Two liters of crystalloid', verdict: 'harmful', why: 'Dilutional coagulopathy, hypothermia, acidosis.' },
+        ],
+        vitalsAfter: { hr: 132, sbp: 82, dbp: 50 },
+      },
+      {
+        id: 's2',
+        kind: 'stabilize',
+        prompt: 'Bleeding controlled externally; still hypotensive. Select all.',
+        multi: true,
+        options: [
+          { id: 'a', text: 'Pelvic binder at the greater trochanters', verdict: 'best', why: 'Closes pelvic volume and tamponades venous bleeding.' },
+          { id: 'b', text: 'Activate massive transfusion: 1:1:1 or whole blood', verdict: 'best', why: 'PROPPR: balanced ratios improve hemostasis.' },
+          { id: 'c', text: 'TXA 1 g IV now', verdict: 'best', why: 'Within 3 h of injury (CRASH-2).' },
+          { id: 'd', text: 'Calcium with transfusion', verdict: 'good', why: 'Citrate causes hypocalcemia, worsening coagulopathy.' },
+          { id: 'e', text: 'Target SBP 120 with vasopressors', verdict: 'harmful', why: 'Permissive hypotension (~80–90) until hemorrhage control; pressors worsen outcomes in hemorrhage.' },
+        ],
+        vitalsAfter: { hr: 118, sbp: 92, dbp: 58, temp: 36.0 },
+      },
+      {
+        id: 's3',
+        kind: 'first-test',
+        prompt: 'Best bedside imaging now?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'eFAST', verdict: 'best', why: 'Finds hemoperitoneum, hemothorax, pneumothorax and tamponade in minutes.' },
+          { id: 'b', text: 'CT pan-scan', verdict: 'harmful', why: 'Unstable patients do not go to CT.' },
+          { id: 'c', text: 'Diagnostic peritoneal lavage', verdict: 'neutral', why: 'Largely replaced by FAST.' },
+        ],
+        reveal: 'eFAST: no free intraperitoneal fluid, no pneumothorax. Pelvic X-ray: open-book fracture.',
+      },
+      {
+        id: 's4',
+        kind: 'next-step',
+        prompt: 'Pelvic hemorrhage, FAST negative, transient responder. Next?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Angioembolization and/or preperitoneal packing', verdict: 'best', why: 'Arterial pelvic bleeding → IR; packing if IR not immediately available or unstable.' },
+          { id: 'b', text: 'Exploratory laparotomy', verdict: 'harmful', why: 'FAST negative; laparotomy releases pelvic tamponade.' },
+          { id: 'c', text: 'Remove the binder to examine the pelvis', verdict: 'harmful', why: 'Re-opens the pelvic volume.' },
+        ],
+      },
+    ],
+    debrief: [
+      'xABCDE: stop exsanguinating hemorrhage before airway.',
+      'Blood not crystalloid, TXA ≤3 h, calcium, permissive hypotension.',
+      'Unstable + FAST positive → OR; pelvic bleeding with negative FAST → IR/packing.',
+    ],
+  },
+  {
+    id: 'case-meningitis',
+    conditionId: 'meningitis',
+    title: 'Fever, headache, confusion',
+    setting: 'Emergency department',
+    difficulty: 2,
+    presentation: '20-year-old university student, 12 h of fever, severe headache, vomiting, now drowsy. Petechiae on legs.',
+    vitals: { hr: 126, sbp: 98, dbp: 52, rr: 24, spo2: 97, temp: 39.8 },
+    stages: [
+      {
+        id: 's1',
+        kind: 'stabilize',
+        prompt: 'Sequence matters. What first?',
+        multi: true,
+        options: [
+          { id: 'a', text: 'Blood cultures ×2', verdict: 'best', why: 'Quick and positive in ~50–60% of bacterial meningitis.' },
+          { id: 'b', text: 'Dexamethasone 10 mg IV with the first antibiotic dose', verdict: 'best', why: 'Reduces mortality and hearing loss (pneumococcus).' },
+          { id: 'c', text: 'Ceftriaxone 2 g IV + vancomycin within 1 h', verdict: 'best', why: 'Never delay antibiotics for imaging or LP.' },
+          { id: 'd', text: 'CT head, then LP, then antibiotics', verdict: 'harmful', why: 'Delay increases mortality.', harm: { vitals: { sbp: 76, hr: 140 }, message: 'Petechiae spread to purpura; BP 76/40.' } },
+          { id: 'e', text: 'Droplet precautions', verdict: 'good', why: 'Suspected meningococcus.' },
+        ],
+      },
+      {
+        id: 's2',
+        kind: 'interpret',
+        prompt: 'Does he need a CT before LP?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Yes — altered consciousness (GCS <10–13 per guideline) is an indication', verdict: 'best', why: 'Indications: AMS, focal deficit, papilledema, new seizure, immunocompromise.' },
+          { id: 'b', text: 'No CT ever needed', verdict: 'neutral', why: 'Many patients can go straight to LP, but not with depressed consciousness.' },
+        ],
+      },
+      {
+        id: 's3',
+        kind: 'next-step',
+        prompt: 'Who needs prophylaxis?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Close contacts (household, roommates, mouth-to-mouth): ciprofloxacin single dose or rifampin', verdict: 'best', why: 'Meningococcal chemoprophylaxis.' },
+          { id: 'b', text: 'All hospital staff who were in the room', verdict: 'neutral', why: 'Only staff with direct exposure to respiratory secretions (e.g., intubation without mask).' },
+        ],
+      },
+    ],
+    debrief: [
+      'Cultures → dexamethasone + antibiotics within 1 h → CT if indicated → LP.',
+      'Petechiae + fever = meningococcemia until proven otherwise.',
+      'Prophylaxis for close contacts.',
+    ],
+  },
+  {
+    id: 'case-status',
+    conditionId: 'status-epilepticus',
+    title: 'Seizing in the waiting room',
+    setting: 'Emergency department',
+    difficulty: 2,
+    presentation: '45-year-old with epilepsy, generalized tonic-clonic seizure now 6 minutes long. No IV. Weight 80 kg.',
+    vitals: { hr: 134, sbp: 168, dbp: 92, rr: 8, spo2: 88, temp: 37.8 },
+    stages: [
+      {
+        id: 's1',
+        kind: 'stabilize',
+        prompt: 'First drug with no IV access?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Midazolam 10 mg IM', verdict: 'best', why: 'RAMPART: IM midazolam as effective as IV lorazepam and faster to give.' },
+          { id: 'b', text: 'Lorazepam 1 mg IM', verdict: 'harmful', why: 'Under-dosed and slow IM absorption.' },
+          { id: 'c', text: 'Wait for IV access', verdict: 'harmful', why: 'Each minute lowers benzodiazepine response.' },
+        ],
+      },
+      {
+        id: 's2',
+        kind: 'first-test',
+        prompt: 'Which bedside test must not be missed?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Fingerstick glucose', verdict: 'best', why: 'Hypoglycemia is a reversible cause.' },
+          { id: 'b', text: 'EEG before treatment', verdict: 'harmful', why: 'Treat clinical seizures immediately.' },
+        ],
+        reveal: 'Glucose 118. Still seizing at 20 minutes after a second benzodiazepine dose.',
+      },
+      {
+        id: 's3',
+        kind: 'next-step',
+        prompt: 'Second-line therapy?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Levetiracetam 60 mg/kg (max 4,500 mg) IV, or fosphenytoin/valproate', verdict: 'best', why: 'ESETT: all three equally effective (~50%).' },
+          { id: 'b', text: 'Phenobarbital first before any benzodiazepine', verdict: 'neutral', why: 'Effective, but benzodiazepines first.' },
+          { id: 'c', text: 'Third benzodiazepine dose', verdict: 'harmful', why: 'Beyond two doses adds respiratory depression without benefit.' },
+        ],
+      },
+      {
+        id: 's4',
+        kind: 'next-step',
+        prompt: 'Still seizing at 40 minutes?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Intubate, continuous midazolam/propofol infusion, continuous EEG', verdict: 'best', why: 'Refractory status epilepticus.' },
+          { id: 'b', text: 'Paralyze to stop the movement and transfer', verdict: 'harmful', why: 'Paralysis hides ongoing seizure activity — needs EEG.' },
+        ],
+      },
+    ],
+    debrief: [
+      'Status = ≥5 min. Full-dose benzodiazepine (IM midazolam 10 mg if >40 kg).',
+      'Second-line by ~20 min: levetiracetam, fosphenytoin or valproate.',
+      'Under-dosing benzodiazepines is the most common error.',
+    ],
+  },
+  {
+    id: 'case-opioid',
+    conditionId: 'opioid-overdose',
+    title: 'Found down in a bathroom',
+    setting: 'Prehospital → ED',
+    difficulty: 1,
+    presentation: '33-year-old found unresponsive with a syringe nearby. Pinpoint pupils, snoring respirations, cyanotic lips. Pulse present.',
+    vitals: { hr: 58, sbp: 108, dbp: 64, rr: 4, spo2: 78, temp: 36.1 },
+    stages: [
+      {
+        id: 's1',
+        kind: 'stabilize',
+        prompt: 'First action?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Open airway and bag-mask ventilate with O₂', verdict: 'best', why: 'Oxygenation first — hypoxia is what kills.' },
+          { id: 'b', text: 'Naloxone 2 mg IV push before ventilating', verdict: 'neutral', why: 'Naloxone is right, but ventilate first and titrate the dose.' },
+          { id: 'c', text: 'Sternal rub and wait for EMS', verdict: 'harmful', why: 'Apnea with hypoxia needs ventilation now.' },
+        ],
+        vitalsAfter: { spo2: 92, rr: 12 },
+      },
+      {
+        id: 's2',
+        kind: 'next-step',
+        prompt: 'Naloxone dosing?',
+        multi: false,
+        options: [
+          { id: 'a', text: '0.04–0.4 mg IV, repeat every 2–3 min until breathing is adequate', verdict: 'best', why: 'Target respiration, not full arousal, to avoid precipitated withdrawal.' },
+          { id: 'b', text: '4 mg IV to wake him fully', verdict: 'harmful', why: 'Precipitated withdrawal: vomiting, aspiration, agitation.', harm: { vitals: { hr: 128, sbp: 168 }, message: 'Violent withdrawal and vomiting; he pulls out his IV.' } },
+        ],
+        vitalsAfter: { hr: 84, sbp: 124, dbp: 74, rr: 14, spo2: 97 },
+      },
+      {
+        id: 's3',
+        kind: 'next-step',
+        prompt: 'He is awake and wants to leave. Best practice?',
+        multi: true,
+        options: [
+          { id: 'a', text: 'Offer ED-initiated buprenorphine', verdict: 'best', why: 'Doubles treatment engagement at 30 days.' },
+          { id: 'b', text: 'Give a naloxone kit', verdict: 'best', why: 'Reduces future overdose deaths.' },
+          { id: 'c', text: 'Observe ~1 h after last naloxone if criteria met', verdict: 'good', why: 'St. Paul’s rule; longer for long-acting opioids.' },
+          { id: 'd', text: 'Urine drug screen to confirm fentanyl', verdict: 'neutral', why: 'Many immunoassays miss fentanyl; clinical response confirms.' },
+        ],
+      },
+    ],
+    debrief: [
+      'Ventilate first; titrate naloxone to breathing.',
+      'Observe — naloxone lasts 30–90 min.',
+      'Discharge with naloxone and offer buprenorphine.',
+    ],
+  },
+  {
+    id: 'case-tension',
+    conditionId: 'pneumothorax',
+    title: 'Stabbed, crashing on the stretcher',
+    setting: 'Trauma bay',
+    difficulty: 2,
+    presentation: '25-year-old stabbed in the left chest. Severe distress, absent left breath sounds, distended neck veins.',
+    vitals: { hr: 140, sbp: 74, dbp: 40, rr: 36, spo2: 82, temp: 36.6 },
+    stages: [
+      {
+        id: 's1',
+        kind: 'stabilize',
+        prompt: 'Next step?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Immediate decompression (finger thoracostomy or needle at 4th/5th ICS anterior axillary line)', verdict: 'best', why: 'Tension is a clinical diagnosis; do not wait for imaging.' },
+          { id: 'b', text: 'Chest X-ray to confirm', verdict: 'harmful', why: 'Delay can cause arrest.', harm: { vitals: { sbp: 50, spo2: 70 }, message: 'Pulse becomes thready; PEA imminent.' } },
+          { id: 'c', text: 'Needle at the 2nd ICS midclavicular line in a muscular patient', verdict: 'neutral', why: 'Higher failure rate — chest wall is thicker; ATLS prefers 4th/5th ICS AAL in adults.' },
+        ],
+        vitalsAfter: { hr: 118, sbp: 102, dbp: 60, spo2: 93, rr: 26 },
+      },
+      {
+        id: 's2',
+        kind: 'next-step',
+        prompt: 'After decompression?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Tube thoracostomy', verdict: 'best', why: 'Definitive drainage after decompression.' },
+          { id: 'b', text: 'Discharge after X-ray', verdict: 'harmful', why: 'Needle decompression is temporary.' },
+        ],
+        reveal: 'Chest tube drains 1,600 mL of blood immediately.',
+      },
+      {
+        id: 's3',
+        kind: 'interpret',
+        prompt: 'What does 1,600 mL on insertion mean?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Massive hemothorax — thoracotomy indicated', verdict: 'best', why: '≥1,500 mL immediately or ≥200 mL/h for 2–4 h → OR.' },
+          { id: 'b', text: 'Normal for a stab wound', verdict: 'harmful', why: 'Indicates major vascular injury.' },
+        ],
+      },
+    ],
+    debrief: [
+      'Tension pneumothorax is clinical — decompress before imaging.',
+      'Adults: 4th/5th ICS anterior axillary line.',
+      'Chest tube ≥1,500 mL immediately → thoracotomy.',
+    ],
+  },
+  {
+    id: 'case-preeclampsia',
+    conditionId: 'preeclampsia',
+    title: 'Headache five days after delivery',
+    setting: 'Emergency department',
+    difficulty: 2,
+    presentation: '31-year-old, 5 days postpartum after an uncomplicated delivery. Severe headache and blurred vision since this morning.',
+    vitals: { hr: 92, sbp: 172, dbp: 114, rr: 18, spo2: 98, temp: 36.8 },
+    stages: [
+      {
+        id: 's1',
+        kind: 'interpret',
+        prompt: 'Most likely diagnosis?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Postpartum preeclampsia with severe features', verdict: 'best', why: 'Can present up to 6 weeks postpartum.' },
+          { id: 'b', text: 'Migraine — give a triptan and discharge', verdict: 'harmful', why: 'Severe-range BP plus visual symptoms is preeclampsia until proven otherwise.' },
+        ],
+      },
+      {
+        id: 's2',
+        kind: 'stabilize',
+        prompt: 'Treatment within 30–60 minutes — select all.',
+        multi: true,
+        options: [
+          { id: 'a', text: 'IV labetalol 20 mg (escalate 40 → 80) or oral immediate-release nifedipine', verdict: 'best', why: 'Severe-range BP must be treated promptly to prevent stroke.' },
+          { id: 'b', text: 'Magnesium sulfate 4–6 g IV load, then 1–2 g/h', verdict: 'best', why: 'Seizure prophylaxis for severe features.' },
+          { id: 'c', text: 'Lower BP to 110/70', verdict: 'harmful', why: 'Target ~140–150/90–100; avoid precipitous drops.' },
+          { id: 'd', text: 'CBC, creatinine, LFTs, LDH', verdict: 'good', why: 'Screen for HELLP and organ dysfunction.' },
+        ],
+        vitalsAfter: { sbp: 148, dbp: 94 },
+      },
+      {
+        id: 's3',
+        kind: 'next-step',
+        prompt: 'An hour later: RR 9, absent patellar reflexes. Next?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Stop magnesium; calcium gluconate 1 g IV', verdict: 'best', why: 'Magnesium toxicity: loss of reflexes → respiratory depression → arrest.' },
+          { id: 'b', text: 'Increase magnesium to prevent seizure', verdict: 'harmful', why: 'Worsens toxicity.', harm: { vitals: { rr: 5, spo2: 84 }, message: 'Respiratory rate falls to 5.' } },
+        ],
+      },
+    ],
+    debrief: [
+      'Preeclampsia/eclampsia occur up to 6 weeks postpartum.',
+      '≥160/110 → treat within 30–60 min; magnesium for severe features.',
+      'Lost reflexes → stop magnesium, give calcium.',
+    ],
+  },
+  {
+    id: 'case-apap',
+    conditionId: 'acetaminophen-overdose',
+    title: 'A handful of pills, feeling fine',
+    setting: 'Emergency department',
+    difficulty: 2,
+    presentation: '17-year-old took ~30 acetaminophen 500 mg tablets (15 g) 2 hours ago after an argument. Nauseated, otherwise well. Weight 55 kg.',
+    vitals: { hr: 96, sbp: 118, dbp: 72, rr: 16, spo2: 99, temp: 36.8 },
+    stages: [
+      {
+        id: 's1',
+        kind: 'stabilize',
+        prompt: 'Now (2 h after ingestion)?',
+        multi: true,
+        options: [
+          { id: 'a', text: 'Activated charcoal 1 g/kg (alert, airway intact)', verdict: 'best', why: 'Large ingestion within 2–4 h.' },
+          { id: 'b', text: 'Draw a level now and treat if high', verdict: 'neutral', why: 'Levels before 4 h are uninterpretable — draw at 4 h.' },
+          { id: 'c', text: 'Ipecac', verdict: 'harmful', why: 'No benefit; aspiration risk; delays charcoal.' },
+          { id: 'd', text: 'Salicylate level and ECG', verdict: 'good', why: 'Screen for co-ingestants in every intentional overdose.' },
+        ],
+      },
+      {
+        id: 's2',
+        kind: 'interpret',
+        prompt: '4-hour level: 220 µg/mL. Treat?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'Yes — above the 150 µg/mL treatment line; start IV NAC', verdict: 'best', why: 'Nomogram treatment line is 150 at 4 h.' },
+          { id: 'b', text: 'No — she looks well', verdict: 'harmful', why: 'Early toxicity is asymptomatic; hepatotoxicity appears at 24–72 h.' },
+        ],
+      },
+      {
+        id: 's3',
+        kind: 'next-step',
+        prompt: 'When can NAC stop?',
+        multi: false,
+        options: [
+          { id: 'a', text: 'APAP undetectable and ALT normal/improving, INR <2', verdict: 'best', why: 'Stop on criteria, not on a timer alone.' },
+          { id: 'b', text: 'After exactly 21 hours regardless', verdict: 'neutral', why: 'Check labs before stopping.' },
+        ],
+      },
+    ],
+    debrief: [
+      'Level at ≥4 h; treatment line 150 µg/mL.',
+      'NAC within 8 h is nearly fully protective.',
+      'Always check salicylate; psychiatric assessment once medically clear.',
+    ],
+  },
 ];
+
+export const caseById: Record<string, CaseScenario> = Object.fromEntries(cases.map((c) => [c.id, c]));

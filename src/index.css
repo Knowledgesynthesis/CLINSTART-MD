@@ -4,63 +4,117 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 210 33% 98%;
+    --foreground: 222 47% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
+    --card-foreground: 222 47% 11%;
+    --primary: 186 90% 25%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 30% 94%;
+    --secondary-foreground: 222 47% 15%;
+    --muted: 210 30% 95%;
+    --muted-foreground: 215 19% 38%;
+    --accent: 186 60% 94%;
+    --accent-foreground: 186 90% 20%;
+    --border: 214 28% 88%;
+    --input: 214 28% 82%;
+    --ring: 186 90% 28%;
+    --radius: 0.75rem;
+
+    --danger: 350 80% 46%;
+    --danger-soft: 350 90% 96%;
+    --danger-fg: 350 75% 32%;
+    --warning: 32 95% 44%;
+    --warning-soft: 40 100% 94%;
+    --warning-fg: 26 85% 28%;
+    --success: 155 70% 32%;
+    --success-soft: 150 60% 94%;
+    --success-fg: 156 72% 22%;
+    --info: 211 85% 46%;
+    --info-soft: 211 100% 96%;
+    --info-fg: 214 80% 32%;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
-  }
-}
+    --background: 222 40% 7%;
+    --foreground: 210 40% 96%;
+    --card: 222 35% 10%;
+    --card-foreground: 210 40% 96%;
+    --primary: 184 80% 50%;
+    --primary-foreground: 222 47% 8%;
+    --secondary: 220 26% 16%;
+    --secondary-foreground: 210 40% 96%;
+    --muted: 220 26% 14%;
+    --muted-foreground: 215 20% 70%;
+    --accent: 186 50% 16%;
+    --accent-foreground: 184 80% 75%;
+    --border: 220 22% 20%;
+    --input: 220 22% 26%;
+    --ring: 184 80% 50%;
 
-@layer base {
+    --danger: 352 85% 62%;
+    --danger-soft: 350 50% 15%;
+    --danger-fg: 352 95% 82%;
+    --warning: 38 95% 56%;
+    --warning-soft: 32 55% 14%;
+    --warning-fg: 40 95% 76%;
+    --success: 152 60% 48%;
+    --success-soft: 155 45% 12%;
+    --success-fg: 150 65% 74%;
+    --info: 208 90% 62%;
+    --info-soft: 214 50% 15%;
+    --info-fg: 208 95% 82%;
+  }
+
   * {
     @apply border-border;
   }
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: 5rem;
+  }
   body {
-    @apply bg-background text-foreground;
-    font-feature-settings: "rlig" 1, "calt" 1;
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: 'cv11', 'ss01', 'tnum' 0;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+@layer components {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .card-surface {
+    @apply rounded-xl border bg-card text-card-foreground shadow-sm;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium;
+  }
+  .section-title {
+    @apply mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground;
+  }
+  .prose-clinical li + li {
+    @apply mt-1.5;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .blurred {
+    filter: blur(6px);
+    user-select: none;
   }
 }
